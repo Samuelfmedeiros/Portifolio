@@ -111,6 +111,12 @@ export const dict = {
     "projects.technologies": "Tecnologias",
     "project.shop.cta": "Ver na Skills Shop",
 
+    // ── CTA de fim de conteúdo (variação @moedas 01/12/2026) ──
+    "end.shop.titulo": "Antes de dizer \"pronto\"",
+    "end.shop.texto": "O checklist que eu rodo antes de entregar — é o mesmo que pega o agente que diz \"feito\" sem provar.",
+    "end.shop.cta": "Ver o checklist que eu uso antes de dizer pronto →",
+    "end.shop.nota": "Guia direto, sem aula introdutória.",
+
     // ── Blog ──
     "blog.section.title": "▸ BLOG",
     "blog.latest": "ÚLTIMO POST",
@@ -505,6 +511,12 @@ export const dict = {
     "projects.source": "Source Code",
     "projects.technologies": "Technologies",
     "project.shop.cta": "View on Skills Shop",
+
+    // ── End-of-content CTA (@moedas variation, 01/12/2026) ──
+    "end.shop.titulo": "Before saying \"done\"",
+    "end.shop.texto": "The checklist I run before shipping — the same one that catches the agent who says \"done\" without proof.",
+    "end.shop.cta": "See the checklist I use before saying done →",
+    "end.shop.nota": "Straight to the point, no intro lecture.",
 
     // ── Blog ──
     "blog.section.title": "▸ BLOG",

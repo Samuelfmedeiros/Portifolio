@@ -11,6 +11,7 @@ import { orderProjects } from "@/lib/projectOrder";
 import { isCuratedRepo } from "@/lib/projectCuration";
 import { BlogSection } from "@/components/BlogSection";
 import { getLatestLifelogPosts } from "@/lib/lifelogRss";
+import ShopCtaFim from "@/components/ShopCtaFim";
 
 // ISR: revalida a página a cada 30min — garante que posts novos do LifeLog
 // apareçam na seção Blog sem precisar de novo deploy (Samuel 09/08/2026).
@@ -80,6 +81,12 @@ export default function Home() {
             <Suspense fallback={null}>
               <BlogWithData />
             </Suspense>
+          </section>
+        </FadeInSection>
+        {/* Variação @moedas 01/12/2026: CTA no FIM do conteúdo, destino = página do produto */}
+        <FadeInSection delay={0.25}>
+          <section id="checklist" data-track-section="checklist">
+            <ShopCtaFim />
           </section>
         </FadeInSection>
         <FadeInSection delay={0.3}>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { comUtm, lojaHref, slugDoProjeto, utmsDaPagina } from "@/lib/utm";
+import { comUtm, lojaHref, lojaProdutoHref, slugDoProjeto, utmsDaPagina } from "@/lib/utm";
 
 /**
  * Regra de amarração (24/10/2026): link que sai do portfólio precisa dizer quem mandou.
@@ -78,5 +78,21 @@ describe("utmsDaPagina", () => {
   it("corta valor gigante (o destino tem teto de 64)", () => {
     const utms = utmsDaPagina(`?utm_campaign=${"a".repeat(200)}`);
     expect(utms.utm_campaign).toHaveLength(64);
+  });
+});
+
+describe("lojaProdutoHref — CTA de fim de conteúdo (variação @moedas 01/12/2026)", () => {
+  it("aponta para a página do produto, não para a home da loja", () => {
+    expect(lojaProdutoHref("gates-por-stack", "fim-conteudo")).toBe(
+      "https://skills.seu.pet/p/gates-por-stack?utm_source=portfolio&utm_medium=projeto&utm_campaign=skills-shop&utm_content=fim-conteudo",
+    );
+  });
+
+  it("sem content, ainda leva os três UTM obrigatórios", () => {
+    const url = new URL(lojaProdutoHref("pack-completo"));
+    expect(url.pathname).toBe("/p/pack-completo");
+    expect(url.searchParams.get("utm_source")).toBe("portfolio");
+    expect(url.searchParams.get("utm_medium")).toBe("projeto");
+    expect(url.searchParams.get("utm_campaign")).toBe("skills-shop");
   });
 });

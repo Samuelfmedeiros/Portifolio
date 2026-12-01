@@ -65,6 +65,15 @@ export function lojaHref(campaign: string, content?: string): string {
 }
 
 /**
+ * CTA de fim de conteúdo: aponta para a PÁGINA DO PRODUTO, não para a home da loja.
+ * Medido pelo @moedas em 01/12/2026: 7 visitantes/7d chegavam à home e ZERO abria /p/<slug> —
+ * a home é vitrine, e quem chega de fora não navega sozinho até o produto.
+ */
+export function lojaProdutoHref(slug: string, content?: string): string {
+  return comUtm(`${LOJA_URL}/p/${slug}`, { medium: "projeto", campaign: "skills-shop", content });
+}
+
+/**
  * UTM da página atual (query string). Quem chega com `?utm_source=lifelog` continua sendo
  * atribuído ao lifelog; sem UTM nenhum, a origem é o próprio portfólio.
  */
