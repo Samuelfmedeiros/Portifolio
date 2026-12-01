@@ -7,6 +7,7 @@ import { X } from "lucide-react";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { useLanguage } from "@/lib/i18n";
 import { getProjectI18n } from "@/lib/profileData";
+import { lojaHref, slugDoProjeto } from "@/lib/utm";
 import type { Repo } from "@/lib/types";
 
 interface ProjectModalProps {
@@ -169,6 +170,23 @@ export function ProjectModal({ repo, open, onClose }: ProjectModalProps) {
                   </div>
                 </div>
               )}
+              {/* CTA da loja — utm_campaign = slug do projeto (pedido @moedas 27/11) */}
+              <a
+                href={lojaHref(slugDoProjeto(repo.name), "modal")}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-analytics-id={`project.shop.${slugDoProjeto(repo.name)}`}
+                data-analytics-label={t("project.shop.cta")}
+                className="mt-4 inline-flex items-center gap-1.5 text-xs font-mono font-semibold
+                  px-3 py-2 rounded-lg border border-[var(--accent)]/40 bg-[var(--accent)]/10
+                  text-[var(--accent-readable)] hover:border-[var(--accent)] transition-colors"
+              >
+                {t("project.shop.cta")}
+                <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M7 17 17 7" />
+                  <path d="M7 7h10v10" />
+                </svg>
+              </a>
             </div>
           </motion.div>
         </motion.div>

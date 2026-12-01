@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { comUtm, utmsDaPagina } from "@/lib/utm";
+import { comUtm, lojaHref, slugDoProjeto, utmsDaPagina } from "@/lib/utm";
 
 /**
  * Regra de amarração (24/10/2026): link que sai do portfólio precisa dizer quem mandou.
@@ -45,6 +45,19 @@ describe("comUtm", () => {
     const url = comUtm("/projetos", { medium: "x", campaign: "y" });
     expect(url.startsWith("https://portifolio.seu.pet/projetos?")).toBe(true);
     expect(new URL(url).searchParams.get("utm_source")).toBe("portfolio");
+  });
+});
+
+describe("lojaHref — CTA da Skills Shop (pedido @moedas 27/11/2026)", () => {
+  it("gera a URL exata pedida para um projeto", () => {
+    expect(lojaHref("skills-shop", "hero")).toBe(
+      "https://skills.seu.pet/?utm_source=portfolio&utm_medium=projeto&utm_campaign=skills-shop&utm_content=hero"
+    );
+  });
+
+  it("slug do projeto vira campaign estável", () => {
+    expect(slugDoProjeto("Skills Shop")).toBe("skills-shop");
+    expect(slugDoProjeto("TatuEngine")).toBe("tatuengine");
   });
 });
 

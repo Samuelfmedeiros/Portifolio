@@ -44,6 +44,27 @@ export function comUtm(url: string, opcoes: Opcoes): string {
 }
 
 /**
+ * Slug estável de um projeto para usar como utm_campaign ("Skills Shop" -> "skills-shop").
+ */
+export function slugDoProjeto(nome: string): string {
+  return (nome || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+/** URL da loja de skills (destino fixo do CTA — pedido @moedas 27/11/2026). */
+export const LOJA_URL = "https://skills.seu.pet";
+
+/**
+ * CTA para a loja: utm_source=portfolio, medium=projeto, campaign=<slug do projeto>.
+ * Todo ponto de entrada da loja no portfólio passa por aqui, para o funil não perder a origem.
+ */
+export function lojaHref(campaign: string, content?: string): string {
+  return comUtm(LOJA_URL, { medium: "projeto", campaign, content });
+}
+
+/**
  * UTM da página atual (query string). Quem chega com `?utm_source=lifelog` continua sendo
  * atribuído ao lifelog; sem UTM nenhum, a origem é o próprio portfólio.
  */

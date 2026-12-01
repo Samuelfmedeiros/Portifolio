@@ -28,6 +28,7 @@ export const dict = {
     "hero.btn.projects": "Ver Projetos",
     "hero.btn.cv": "Baixar Currículo",
     "hero.btn.cv.pdf": "PDF",
+    "hero.btn.shop": "Loja de Skills",
     "hero.scroll": "Scroll",
     "hero.skills.1": "Power BI",
     "hero.skills.2": "SQL",
@@ -108,6 +109,7 @@ export const dict = {
     "projects.visit": "Visitar",
     "projects.source": "Código Fonte",
     "projects.technologies": "Tecnologias",
+    "project.shop.cta": "Ver na Skills Shop",
 
     // ── Blog ──
     "blog.section.title": "▸ BLOG",
@@ -421,6 +423,7 @@ export const dict = {
     "hero.btn.projects": "View Projects",
     "hero.btn.cv": "Download CV",
     "hero.btn.cv.pdf": "PDF",
+    "hero.btn.shop": "Skills Shop",
     "hero.scroll": "Scroll",
     "hero.skills.1": "Power BI",
     "hero.skills.2": "SQL",
@@ -501,6 +504,7 @@ export const dict = {
     "projects.visit": "Visit",
     "projects.source": "Source Code",
     "projects.technologies": "Technologies",
+    "project.shop.cta": "View on Skills Shop",
 
     // ── Blog ──
     "blog.section.title": "▸ BLOG",

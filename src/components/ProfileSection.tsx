@@ -15,6 +15,7 @@ import { useAnalytics } from "@/hooks/useAnalytics";
 import { useLanguage } from "@/lib/i18n";
 import { getAbout, getTimeline, getSkills, type TimelineItem } from "@/lib/profileData";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
+import { lojaHref } from "@/lib/utm";
 import { gsap, ScrollTrigger } from "@/hooks/useGsapAnimation";
 
 /* ──────────────────── DATA ──────────────────── */
@@ -836,6 +837,25 @@ export function ProfileSection() {
               <span className="relative z-10 font-semibold ml-1.5">{t("hero.btn.cv")}</span>
               <span className="relative z-10 text-black/50 group-hover:text-black/70 text-xs hidden sm:inline ml-1">— {t("hero.btn.cv.pdf")}</span>
             </button>
+            {/* CTA fixo para a loja (pedido @moedas 27/11): utm_source=portfolio,
+                medium=projeto, campaign=skills-shop. Um único CTA visível acima da dobra. */}
+            <a
+              href={lojaHref("skills-shop", "hero")}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-analytics-id="hero.shop"
+              data-analytics-label={t("hero.btn.shop")}
+              className="group inline-flex items-center justify-center px-6 py-3 rounded-xl font-sans text-sm font-semibold
+                border border-[var(--accent)]/40 bg-[var(--accent)]/10
+                text-[var(--accent-readable)] hover:border-[var(--accent)]
+                hover:scale-[1.04] active:scale-[0.97] transition-all duration-300"
+            >
+              <span className="relative z-10">{t("hero.btn.shop")}</span>
+              <svg className="w-4 h-4 ml-1.5 group-hover:translate-x-0.5 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M7 17 17 7" />
+                <path d="M7 7h10v10" />
+              </svg>
+            </a>
           </motion.div>
         </div>
       </motion.div>
