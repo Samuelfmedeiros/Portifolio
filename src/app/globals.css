@@ -350,6 +350,21 @@ body {
 .stagger-7 { animation-delay: 700ms; }
 .stagger-8 { animation-delay: 800ms; }
 
+/* ========== NAVBAR ENTRADA (CSS puro) ==========
+   A animação de entrada do navbar NÃO pode depender de JS: com
+   `initial={{y:-100}}` do framer-motion o SSR renderiza translateY(-100px) e,
+   se a animação não completar (hidratação atrasada/race), a barra fica invisível
+   permanentemente — medido 01/12/2026 em /, /servico, /privacidade e /termos.
+   Aqui o keyframe termina em translateY(0) com `both`, então a barra fica visível
+   mesmo sem JavaScript. */
+@keyframes nav-enter {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(0); }
+}
+.nav-enter {
+  animation: nav-enter 0.18s ease-out both;
+}
+
 /* ========== REDUCED MOTION ========== */
 @media (prefers-reduced-motion: reduce) {
   *,

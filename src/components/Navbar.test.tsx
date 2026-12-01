@@ -173,6 +173,18 @@ describe('Navbar', () => {
     created.forEach((el) => el.remove())
   })
 
+  it('navbar nasce visível — sem transform -100px que o esconda (regressão 01/12/2026)', () => {
+    render(<Navbar />)
+    const nav = screen.getByRole('navigation')
+    // Não pode depender da animação JS para aparecer: um `initial={{y:-100}}`
+    // do framer-motion deixava translateY(-100px) no SSR e a barra ficava
+    // invisível quando a animação não completava (medido em /, /servico,
+    // /privacidade, /termos). O elemento deve montar sem transform vertical.
+    const styleTransform = (nav as HTMLElement).style.transform
+    expect(styleTransform).not.toMatch(/-100/)
+    expect(nav.className).toContain('nav-enter')
+  })
+
   it('renders mobile nav with label pairs', () => {
     render(<Navbar />)
     // mock i18n retorna a chave; verifica os links (href estável) do nav mobile
@@ -181,7 +193,7 @@ describe('Navbar', () => {
     expect(hrefs).toContain('#profile')
     expect(hrefs).toContain('#jornada')
     expect(hrefs).toContain('#projects')
-    expect(hrefs).not.toContain('#games')
+    expect(hrefs).toContain('#games')
     expect(hrefs).toContain('#contact')
     // mobile nav existe (aria-label da chave)
     expect(screen.getAllByText(/nav\./i).length).toBeGreaterThanOrEqual(5)

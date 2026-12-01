@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { href: "#profile", key: "nav.home", icon: "" },
   { href: "#jornada", key: "nav.journey", icon: "" },
   { href: "#projects", key: "nav.projects", icon: "" },
+  { href: "#games", key: "nav.games", icon: "" },
   { href: "#blog", key: "nav.blog", icon: "" },
   { href: "#contact", key: "nav.contact", icon: "" },
 ];
@@ -253,12 +254,9 @@ export const Navbar = memo(function Navbar() {
   const activeId = activeSection;
 
   return (
-    <motion.nav
+    <nav
       ref={navRef}
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.15, ease: "easeOut" }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      className={`nav-enter fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled
           ? "bg-[var(--bg-primary)]/95 backdrop-blur-md border-b border-[var(--border)] shadow-lg shadow-[var(--shadow)]"
           : "bg-[var(--bg-primary)]/60 backdrop-blur-sm border-b border-[var(--border)]/30"
@@ -356,6 +354,6 @@ export const Navbar = memo(function Navbar() {
           })}
         </ul>
       </div>
-    </motion.nav>
+    </nav>
   );
 });
