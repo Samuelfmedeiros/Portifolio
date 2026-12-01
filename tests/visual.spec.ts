@@ -85,6 +85,10 @@ for (const r of ROTAS) {
     await page.evaluate(() => {
       const blog = document.querySelector('#blog');
       if (blog instanceof HTMLElement) blog.style.display = 'none';
+      // O buraco negro da Jornada anima em rAF: `animations: 'disabled'` não
+      // congela o canvas, e o rastro deixaria o fullPage não determinístico.
+      const vortex = document.querySelector('[data-testid="black-hole-vortex"]');
+      if (vortex instanceof HTMLElement) vortex.style.display = 'none';
     });
     await page.waitForTimeout(200);
     await expect(page).toHaveScreenshot(`${r.nome}.png`, {

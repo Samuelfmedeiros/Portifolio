@@ -15,14 +15,40 @@ Sem borda e sem preenchimento. Descartada: falha no critério de foco visível.
 
 ## Arquivos de UI tocados desde o merge (47ee019)
 - `src/app/globals.css`
+- `src/app/page.tsx`
 - `src/components/BlackHoleVortex.test.tsx`
 - `src/components/BlackHoleVortex.tsx`
 - `src/components/CookieBanner.tsx`
+- `src/components/Navbar.test.tsx`
+- `src/components/Navbar.tsx`
 - `src/components/ProfileSection.circuit-lines.test.tsx`
 - `src/components/ProfileSection.tsx`
+- `src/components/ProjectModal.tsx`
+- `src/components/ShopCtaFim.tsx`
+- `src/lib/dictionary.ts`
 - `src/lib/engagement-init.test.ts`
 - `src/lib/engagement.init.test.ts`
 - `src/lib/engagement.ts`
+- `src/lib/utm.test.ts`
+- `src/lib/utm.ts`
+
+## Decisão 02/12/2026 — vórtice no tema claro e navbar mobile
+
+Antes: no tema claro o núcleo do buraco negro era `rgba(2,4,10,0.66)` e lia
+como uma aura preta sobre o fundo branco; na navbar móvel sobravam 30px à
+direita do último item.
+
+Depois: no tema claro o núcleo passa a usar a cor da paleta misturada com
+branco (`alpha` 0.07-0.16), raio `0.34*maxR` e rastro em `source-over`;
+no escuro o comportamento original é preservado. A navbar mantém a ordem do
+documento e a fileira distribui os itens até o padding.
+
+Variante A — tinta da paleta no claro (escolhida): some a mancha sem apagar o
+elemento decorativo. Provado por métrica de luminância (média 243.8 e 0.28%
+de pixels escuros) e por dois testes de unidade.
+
+Variante B — esconder o vórtex no claro: descartada, remove a identidade da
+jornada que o Samuel pediu para manter.
 
 ## Decisão 27/11/2026 — contraste AA do CTA do hero (worker ui)
 
