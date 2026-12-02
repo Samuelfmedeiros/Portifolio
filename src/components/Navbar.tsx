@@ -11,9 +11,15 @@ const NAV_ITEMS = [
   { href: "#profile", key: "nav.home", icon: "" },
   { href: "#jornada", key: "nav.journey", icon: "" },
   { href: "#projects", key: "nav.projects", icon: "" },
-  { href: "#games", key: "nav.games", icon: "" },
   { href: "#blog", key: "nav.blog", icon: "" },
   { href: "#contact", key: "nav.contact", icon: "" },
+  // Jogos por ÚLTIMO: a seção #games é a última do documento (decisão #31,
+  // 14/08/2026 — PDF do Samuel). A navbar listava "Jogos" na 4ª posição e
+  // clicar nela levava ao fim da página, passando por Blog e Contato — ordem
+  // do menu não batia com a ordem do conteúdo (medido 01/12/2026:
+  // #profile 80, #jornada 1948, #projects 4287, #blog 9378, #contact 11105,
+  // #games 11842).
+  { href: "#games", key: "nav.games", icon: "" },
 ];
 
 import { useAnalytics } from "@/hooks/useAnalytics";
@@ -161,6 +167,23 @@ export const Navbar = memo(function Navbar() {
       if (navTimeoutRef.current !== null) clearTimeout(navTimeoutRef.current);
     };
   }, []);
+
+  // Item ativo fora de vista na fileira mobile: medido 01/12/2026 a 390px, com
+  // a seção #contact ativa a pill ficava em x 334→406 dentro de uma fileira
+  // 4→386 — a barra dizia "Início" visualmente e o usuário não tinha como saber
+  // em que seção estava. Rola a fileira (não a página) para centralizar o ativo.
+  useEffect(() => {
+    const ul = scrollRef.current;
+    if (!ul) return;
+    if (ul.scrollWidth <= ul.clientWidth) return;
+    const el = ul.querySelector<HTMLElement>('[aria-current="true"]');
+    if (!el) return;
+    const centered = el.offsetLeft - (ul.clientWidth - el.offsetWidth) / 2;
+    const max = ul.scrollWidth - ul.clientWidth;
+    const left = Math.max(0, Math.min(centered, max));
+    if (Math.abs(ul.scrollLeft - left) < 2) return;
+    ul.scrollTo({ left, behavior: "smooth" });
+  }, [activeSection]);
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault();
@@ -338,7 +361,7 @@ export const Navbar = memo(function Navbar() {
                   onClick={(e) => handleNavClick(e, item.href)}
                   data-analytics-id={`nav.mobile.${item.href.replace("#", "")}`}
                   data-analytics-label={t(item.key)}
-                  className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-medium border backdrop-blur-md transition-all whitespace-nowrap ${
+                  className={`nav-mobile-pill flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-full text-[10.5px] sm:text-[11px] font-medium border backdrop-blur-md transition-all whitespace-nowrap ${
                     isActive
                       ? "bg-[var(--accent)] text-[var(--bg-primary)] border-[var(--accent)]"
                       : "bg-[var(--glass-bg)] border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent)]"

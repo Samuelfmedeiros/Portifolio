@@ -365,6 +365,17 @@ body {
   animation: nav-enter 0.18s ease-out both;
 }
 
+/* Fileira mobile: 6 pills precisam caber em 320px (iPhone SE 1ª ger.). Medido
+   01/12/2026: com px-2 (16px de padding por pill) a fileira media 360px contra
+   312px úteis e o último item ("Jogos") ficava cortado. Abaixo de 360px o
+   padding cai para 4px/lado — 48px recuperados, exatamente o que faltava. */
+@media (max-width: 359px) {
+  .nav-mobile-pill {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+}
+
 /* ========== REDUCED MOTION ========== */
 @media (prefers-reduced-motion: reduce) {
   *,
