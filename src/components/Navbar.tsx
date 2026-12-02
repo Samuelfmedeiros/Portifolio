@@ -349,7 +349,7 @@ export const Navbar = memo(function Navbar() {
         {/* Mobile Nav — horizontal scrollable, NO hamburger */}
         <ul
           ref={scrollRef}
-          className="lg:hidden flex items-center gap-0.5 overflow-x-auto hide-scrollbar pb-2 -mx-2 px-2 snap-x snap-mandatory"
+          className="lg:hidden flex items-center justify-between gap-0.5 overflow-x-auto hide-scrollbar pb-2 -mx-2 px-2 snap-x snap-mandatory"
           aria-label={t("nav.aria.mobile")}
         >
           {NAV_ITEMS.map((item) => {
