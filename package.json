@@ -40,7 +40,7 @@
     "@vitejs/plugin-react": "^6.3.0",
     "@vitest/coverage-v8": "^5.1.1",
     "eslint": "^9.39.5",
-    "eslint-config-next": "16.3.4",
+    "eslint-config-next": "16.4.6",
     "jsdom": "^31.0.1",
     "netlify-cli": "^27.20.1",
     "playwright": "^1.65.1",
