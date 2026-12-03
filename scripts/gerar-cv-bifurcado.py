@@ -123,7 +123,7 @@ DADOS_PT = doc(
     "Power BI, pipelines automatizados de ETL com Python e consultas otimizadas em PostgreSQL "
     "e SQL Server. Experiência na Agência Nacional de Águas (ANA) desenvolvendo indicadores "
     "executivos para sistemas hídricos complexos e automatizando rotinas que reduziram o tempo "
-    "de consolidação de relatórios. Pós-graduando em Ciência de Dados e Big Data Analytics "
+    "de consolidação de relatórios. Pós-graduando em Ciência de Dados e Machine Learning Engineering "
     "(IESB). Focado em transformar dados brutos em decisão de negócio e métricas acionáveis.",
     [
         ("Agência Nacional de Águas e Saneamento Básico (ANA)", "Analista de Dados", "2025", [
@@ -157,7 +157,7 @@ DADOS_PT = doc(
         ]),
     ],
     [
-        "Pós-graduação em Ciência de Dados e Big Data Analytics — Centro Universitário IESB (em andamento)",
+        "Pós-graduação em Ciência de Dados e Machine Learning Engineering — Centro Universitário IESB (em andamento)",
         "Graduação em Análise e Desenvolvimento de Sistemas — Centro Universitário IESB",
     ],
     [
@@ -180,7 +180,7 @@ DADOS_EN = doc(
     "ETL pipelines in Python, and tuned queries across PostgreSQL and SQL Server. Worked at "
     "the Brazilian National Water Agency (ANA) delivering executive indicators for complex "
     "water systems and automating routines that cut report consolidation time. Graduate "
-    "student in Data Science and Big Data Analytics (IESB). Focused on turning raw data into "
+    "student in Data Science and Machine Learning Engineering (IESB). Focused on turning raw data into "
     "business decisions and actionable metrics.",
     [
         ("Brazilian National Water Agency (ANA)", "Data Analyst", "2025", [
@@ -212,7 +212,7 @@ DADOS_EN = doc(
         ]),
     ],
     [
-        "M.S. in Data Science and Big Data Analytics — IESB University Center (in progress)",
+        "M.S. in Data Science and Machine Learning Engineering — IESB University Center (in progress)",
         "B.S. in Systems Analysis and Development — IESB University Center",
     ],
     [
@@ -271,7 +271,7 @@ FULL_PT = doc(
     ],
     [
         "Graduação em Análise e Desenvolvimento de Sistemas — Centro Universitário IESB",
-        "Pós-graduação em Ciência de Dados e Big Data Analytics — Centro Universitário IESB (em andamento)",
+        "Pós-graduação em Ciência de Dados e Machine Learning Engineering — Centro Universitário IESB (em andamento)",
     ],
     [
         ("Frontend", ["React", "Next.js (App Router)", "TypeScript", "JavaScript (ES6+)",
@@ -324,7 +324,7 @@ FULL_EN = doc(
     ],
     [
         "B.S. in Systems Analysis and Development — IESB University Center",
-        "M.S. in Data Science and Big Data Analytics — IESB University Center (in progress)",
+        "M.S. in Data Science and Machine Learning Engineering — IESB University Center (in progress)",
     ],
     [
         ("Frontend", ["React", "Next.js (App Router)", "TypeScript", "JavaScript (ES6+)",
