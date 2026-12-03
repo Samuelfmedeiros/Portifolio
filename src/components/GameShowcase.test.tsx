@@ -282,9 +282,19 @@ describe("GameShowcase", () => {
       fireEvent.click(gameBtn);
     }
 
-    await waitFor(() => {
-      expect(screen.getByText("Carregando jogo...")).toBeInTheDocument();
-    });
+    // jsdom 31 (dependabot #176), medido 03/12/2026: iframe passou a disparar
+    // `load` no MESMO tick em que `src` e atribuido (probe: ONLOAD_FIRED true
+    // em 172ms; apos o click, loading_text=false e has_iframe=true em 49ms).
+    // O loading nasce e morre dentro do handler do clique — o texto deixou de
+    // ser observavel de fora. A guarda passa a ser o contrato observavel:
+    // embed aberto, iframe apontando pra API do jogo e handler de fim de
+    // carregamento instalado (quem zera o loading).
+    const section = document.querySelector("[data-game-section]") as HTMLElement;
+    expect(section.style.display).toBe("block");
+    const iframe = section.querySelector("iframe") as HTMLIFrameElement;
+    expect(iframe).toBeTruthy();
+    expect(iframe.src).toContain("/api/game/memory-matrix");
+    expect(typeof iframe.onload).toBe("function");
   });
 
   it("hides embed when close button is clicked", async () => {

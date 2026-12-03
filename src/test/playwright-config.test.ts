@@ -13,6 +13,15 @@
  */
 import { describe, it, expect, vi } from 'vitest';
 
+// jsdom 31 (dependabot #176), medido 03/12/2026: o import REAL de
+// '@playwright/test' dentro do ambiente jsdom leva 120,6s — contra <1s no
+// jsdom 29 — e nao completa dentro do testTimeout de 60s. O que este arquivo
+// guarda e o OBJETO de config (globalSetup, baseURL); no modulo real
+// defineConfig e funcao identidade. Mock documentado preserva a guarda.
+vi.mock('@playwright/test', () => ({
+  defineConfig: (config: unknown) => config,
+}));
+
 const ENV_KEYS = ['TEST_BASE_URL', 'CI'] as const;
 
 function snapshotEnv(): Record<string, string | undefined> {
