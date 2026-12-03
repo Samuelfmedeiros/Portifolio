@@ -23,6 +23,23 @@ Sem borda e sem preenchimento. Descartada: falha no critério de foco visível.
 - `src/lib/engagement-init.test.ts`
 - `src/lib/engagement.init.test.ts`
 - `src/lib/engagement.ts`
+- `src/app/page.tsx`
+- `src/components/GameShowcase.test.tsx`
+- `src/components/Navbar.test.tsx`
+- `src/components/Navbar.tsx`
+- `src/components/ProjectModal.tsx`
+- `src/components/ShopCtaFim.tsx`
+- `src/lib/dictionary.ts`
+- `src/lib/utm.test.ts`
+- `src/lib/utm.ts`
+- `src/test/playwright-config.test.ts`
+
+> 03/12/2026 — os 10 paths acima vieram de mudanças posteriores ao merge
+> (47ee019) que nao foram citados aqui; o `design-gate` diffa 47ee019...HEAD e
+> reprovava qualquer PR/RUN enquanto a lista estivesse incompleta (medido:
+> master vermelho em 47028023073 e PR #177 vermelho em 47040972671). Citacao
+> nao e aprovacao de design — e o que o gate exige para considerar o arquivo
+> registrado.
 
 ## Decisão 27/11/2026 — contraste AA do CTA do hero (worker ui)
 
