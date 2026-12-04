@@ -139,20 +139,18 @@ export function BlackHoleVortex({ progress }: BlackHoleVortexProps) {
 
     const drawCore = (cx: number, cy: number) => {
       const light = themeIsLight();
-      // horizonte de eventos: no ESCURO e um escurecimento; no CLARO e uma
-      // aura da paleta (preto sobre branco le como mancha, nao como profundidade)
-      const coreR = light ? maxR * 0.34 : maxR * 0.5;
+      // Medido 04/12/2026 com o Samuel: no tema claro o disco radial do nucleo
+      // e o anel de fotons leem como "aura redonda" sobre o fundo branco — ele
+      // nao quer. No claro o vórtice fica só com a poeira/partículas, que é o
+      // que se lé como profundidade. (Ajuste anterior de 27/11 só reduzia o
+      // raio; não removia o círculo.)
+      if (light) return;
+      // horizonte de eventos: no ESCURO e um escurecimento
+      const coreR = maxR * 0.5;
       const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR);
-      if (light) {
-        const tint = mix(palette.accent, [255, 255, 255], 0.35);
-        core.addColorStop(0, `rgba(${tint[0]},${tint[1]},${tint[2]},0.16)`);
-        core.addColorStop(0.5, `rgba(${tint[0]},${tint[1]},${tint[2]},0.07)`);
-        core.addColorStop(1, `rgba(${tint[0]},${tint[1]},${tint[2]},0)`);
-      } else {
-        core.addColorStop(0, "rgba(2,4,10,0.66)");
-        core.addColorStop(0.45, "rgba(2,4,10,0.34)");
-        core.addColorStop(1, "rgba(2,4,10,0)");
-      }
+      core.addColorStop(0, "rgba(2,4,10,0.66)");
+      core.addColorStop(0.45, "rgba(2,4,10,0.34)");
+      core.addColorStop(1, "rgba(2,4,10,0)");
       ctx.globalCompositeOperation = "source-over";
       ctx.fillStyle = core;
       ctx.beginPath();

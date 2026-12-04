@@ -224,3 +224,50 @@ Variante A — teste de contrato (escolhida): falha no CI, não em produção.
 Variante B — checagem em runtime com aviso: descartada, o defeito continuaria
 visível para o visitante antes de alguém ler o aviso.
 
+
+
+### Respiro entre "∞ Continuo evoluindo" e "▸ PROJETOS" — `04/12`
+
+Arquivos: `src/components/ProfileSection.tsx`, `src/components/ProjectHangar.tsx`
+
+Antes: medido 254px de vazio entre o fim do "∞ Continuo evoluindo" e o título
+"▸ PROJETOS" — soma de `pb-8` do host (32px), `pb-20` do wrapper L4 (80px),
+`pb-20` da jornada (80px), gap entre seções (30px) e `py-8` do ProjectHangar (32px).
+
+Depois: 82px medidos no mesmo viewport (1024×640). `pb-8`→`pb-2`, `pb-20` do L4→`pb-2`,
+`pb-16 md:pb-20` da jornada→`pb-4 md:pb-5`, `py-8`→`pt-3 pb-8` do ProjectHangar.
+
+Variante A — cortar só onde o padding é simétrico (`py-8`→`pt-3`) e manter os
+empilhados da Home: descartada. Caía para ~154px, porque os 160px dos dois
+`pb-20` continuavam no meio do mesmo vão — respiro duplo no mesmo lugar.
+
+Variante B — cortar cada padding no dono do espaço (escolhida): 82px, e o
+respiro inferior da Home e da Jornada seguem existindo onde são donos.
+
+Variante C — resolver com margin negativo nas seções: descartada, cria
+acoplamento entre dois componentes que não se conhecem e quebra no mobile.
+
+### Aura redonda do vórtex no tema claro — `04/12`
+
+Arquivo: `src/components/BlackHoleVortex.tsx`, `src/components/BlackHoleVortex.test.tsx`
+
+Antes: o núcleo desenhava um disco radial (`coreR = maxR * 0.34`) com gradiente
+da paleta a alfa 0.16/0.07 mais o anel de fótons. Sobre o fundo branco isso lê
+como aura redonda — Samuel pediu a remoção. Ajuste anterior de 27/11 apenas
+reduzia o raio; o círculo continuava lá.
+
+Depois: no tema claro `drawCore` retorna antes de desenhar; o vórtice no claro
+fica só com a poeira/partículas. Medido no canvas: 54623 → 17768 pixels
+pintados (-67%), com `arc` não chamado no claro.
+
+Variante A — só reduzir o raio (o que já existia): descartada, era
+exatamente o que o Samuel estava reclamando.
+
+Variante B — remover o núcleo no claro e manter as partículas (escolhida):
+o efeito continua legível como profundidade, sem mancha circular.
+
+Variante C — esconder o canvas inteiro no claro: descartada, perderia o vórtex
+que ele quer manter.
+
+O contrato virou teste: no claro, zero `addColorStop` de núcleo e zero chamadas
+de `arc`, com as partículas ainda ativas (`moveTo` chamado).

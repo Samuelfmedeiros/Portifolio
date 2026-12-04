@@ -394,7 +394,7 @@ export function ProjectHangar({ repos, title }: { repos: Repo[]; title?: string 
   }
 
   return (
-    <section className="py-8 px-6">
+    <section className="pt-3 pb-8 px-6">
       <motion.h2
         initial={false}
         className="text-xl font-mono text-[var(--accent)] mb-4 text-center"

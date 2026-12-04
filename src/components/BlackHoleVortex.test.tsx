@@ -104,12 +104,17 @@ describe('BlackHoleVortex', () => {
       document.documentElement.classList.remove('theme-light', 'theme-dark')
     })
 
-    it('no tema claro o núcleo NÃO é pintado de preto (sem aura/mancha escura)', () => {
+    it('no tema claro não há aura redonda: nenhum gradiente de núcleo e nenhum círculo', () => {
+      // 04/12/2026 — Samuel: "vórtex ainda com aura redonda no tema claro que
+      // não quero". Antes bastava o gradiente não ser preto; o disco continuava
+      // lá (alfa 0.16). Agora o contrato é ausência: 0 stops e 0 arc.
       stubReducedMotion()
       document.documentElement.classList.add('theme-light')
       render(<BlackHoleVortex progress={progressOf(0)} />)
-      expect(stops.length).toBeGreaterThan(0)
-      expect(stops.some((c) => /rgba\(2,\s*4,\s*10/.test(c))).toBe(false)
+      expect(stops.length).toBe(0)
+      expect(ctxStub.arc).not.toHaveBeenCalled()
+      // a poeira continua: sem partícula, o efeito some do claro
+      expect(ctxStub.moveTo.mock.calls.length).toBeGreaterThan(0)
     })
 
     it('no tema escuro o núcleo mantém o horizonte de eventos escuro', () => {

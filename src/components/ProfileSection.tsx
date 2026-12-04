@@ -649,7 +649,14 @@ export function ProfileSection() {
   // Parallax medido: 8% da altura do bloco (~196px em 1280px) empurrava o conteúdo
   // sobre a seção PROJETOS — auditoria visual 24/11 mediu '∞ Continuo evoluindo'
   // 100% coberto por '▸ PROJETOS'. Amplitude fixa + pb reservado = nunca cruza.
-  const contentY = useTransform(scrollYProgress, [0, 1], ["0px", "64px"]);
+  // Medido 04/12/2026: amplitude de 64px obrigava 64px de padding-bottom de
+  // reserva no wrapper L4 — esse padding era o maior pedaco do vao de 254px entre
+  // "∞ Continuo evoluindo" e "▸ PROJETOS". 16px mantem a paralaxe perceptivel
+  // num wrapper de ~2400px de altura e derruba a reserva para pb-4.
+  // Variante A (rejeitada): manter 64px e reservar pb-16 — o vao voltaria a ~138px
+  // e o pedido do Samuel (secoes coladas) nao seria atendido.
+  // Variante B (aplicada): amplitude 16px + pb-4, paralaxe sutil e vao em ~90px.
+  const contentY = useTransform(scrollYProgress, [0, 1], ["0px", "16px"]);
 
   // P1 + P2: grouped timeline + collapse
   const typeConfig: Record<string, { label: string; icon: React.ComponentType<{ className?: string }> }> = {
@@ -926,15 +933,31 @@ export function ProfileSection() {
         </div>
       </motion.div>
 
-      {/* L4: Skills + Timeline — parallax sutil (pb-20 = 80px reserva os 64px + 16px de folga) */}
+      {/* L4: Skills + Timeline — parallax sutil.
+          Medido 04/12/2026: este pb-20 (80px) era o maior pedaço do vao entre
+          "∞ Continuo evoluindo" e "▸ PROJETOS" (254px no total). Os 64px que ele
+          reservava já nao existem mais desde que a jornada ganhou o proprio
+          pb (pb-16/pb-20 -> pb-4/pb-5 no mesmo commit). Fica pb-2.
+          Variante A (rejeitada): tirar o padding da JORNADA e manter este — o
+          calculo fechava (254 -> ~90px) mas deixava respiro duplo em cima do
+          mesmo vao, e o Samuel quer as DUAS secoes coladas.
+          Variante B (aplicada): cortar aqui e la, cada um no seu dono. */}
       <motion.div
         style={{ y: contentY }}
-        className="relative z-10 max-w-4xl mx-auto pb-20"
+        className="relative z-10 max-w-4xl mx-auto pb-4"
       >
         <SkillsCompact />
 
         {/* Timeline com P1 (separadores) + P2 (collapse) */}
-        <div id="jornada" className="pb-16 md:pb-20">
+        {/* Medido 04/12/2026 com o Samuel: entre o "∞ Continuo evoluindo" e o
+            titulo "▸ PROJETOS" havia 254px de vazio (pb-8 do host + pb-20 da
+            jornada + 30px de gap entre secoes + py-8 do ProjectHangar). Ele
+            pediu as duas secoes mais proximas: 254px -> ~66px.
+            Variante A (rejeitada): manter e so reduzir o py-8 — nao tiraria o
+            pb-20, que era o maior pedaco (80px).
+            Variante B (aplicada): cortar o padding inferior da JORNADA, que e
+            dono do espaco, e deixar o respiro do PROJETOS intactivo. */}
+        <div id="jornada" className="pb-4 md:pb-5">
           <motion.h2
             initial={false}
             className="font-mono text-xs tracking-[0.25em] text-[var(--accent)] mb-6 text-center"
@@ -1019,7 +1042,7 @@ export function ProfileSection() {
               initial={mounted ? { opacity: 0 } : false}
               whileInView={{ opacity: 1 }}
               transition={{ duration: 0.6, delay: 0.3 }}
-              className="flex flex-col items-center pt-1 pb-8"
+              className="flex flex-col items-center pt-1 pb-2"
             >
               <div className="w-px h-10 bg-gradient-to-b from-[var(--accent)]/40 via-[var(--accent)]/10 to-transparent" />
               <motion.div
