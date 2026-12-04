@@ -33,6 +33,58 @@ function isValidHex(color: string): boolean {
   return /^#[0-9a-fA-F]{3,8}$/.test(color);
 }
 
+/**
+ * Entidades HTML NOMEADAS consideradas seguras. Tudo que não está aqui
+ * (&xxe;, &custom;, &entidade-do-autor;) é referência não resolvida e
+ * derruba o item — é o que preserva a proteção contra XXE sem punir o
+ * texto legítimo do autor.
+ */
+const ENTIDADES_SEGURAS: Record<string, string> = {
+  quot: '"',
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  apos: "'",
+  nbsp: "\u00A0",
+};
+
+/**
+ * Decodifica entidades HTML seguras (nomeadas da lista + numéricas #39/#x27).
+ * Retorna null quando sobra referência desconhecida — o chamador descarta o item.
+ *
+ * 🔴 03/12/2026 — real, medido em produção: o parser DESCARTAVA qualquer título
+ * com entidade (`if (/&[a-zA-Z0-9#]+;/.test(title)) continue;`), e o LifeLog
+ * escapa aspas como entidade. Resultado: "Meu agente disse 'pronto'. Ele estava
+ * mentindo." (02/12 14:40 GMT) e "7 verificações antes de confiar no 'feito'"
+ * (02/12 00:40 GMT) NUNCA apareceram na seção DO BLOG — 3 commits de "rebuild
+ * automatico" no master não curaram nada, porque o defeito era do parse, não do
+ * deploy. Proteção XXE continua inteira: entidade fora da lista = item fora.
+ */
+function decodificarEntidades(texto: string): string | null {
+  let desconhecida = false;
+  const saida = texto.replace(
+    /&(#[0-9]+|#x[0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);/g,
+    (match, ref: string) => {
+      if (ref.startsWith("#")) {
+        const hex = ref[1] === "x" || ref[1] === "X";
+        const code = parseInt(hex ? ref.slice(2) : ref.slice(1), hex ? 16 : 10);
+        if (Number.isFinite(code) && code > 0 && code <= 0x10ffff) {
+          return String.fromCodePoint(code);
+        }
+        desconhecida = true;
+        return match;
+      }
+      const valor = ENTIDADES_SEGURAS[ref.toLowerCase()];
+      if (valor === undefined) {
+        desconhecida = true;
+        return match;
+      }
+      return valor;
+    },
+  );
+  return desconhecida ? null : saida;
+}
+
 /** Extrai os primeiros N itens do RSS sem resolver entidades externas. */
 export function parseRssItems(xml: string, max: number = MAX_POSTS): LifelogPost[] {
   if (!xml || typeof xml !== "string") return [];
@@ -53,13 +105,18 @@ export function parseRssItems(xml: string, max: number = MAX_POSTS): LifelogPost
     const projectMatch = item.match(/<project>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/project>/i);
     const accentMatch = item.match(/<accent>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/accent>/i);
 
-    const title = titleMatch ? titleMatch[1].trim() : "";
+    const rawTitle = titleMatch ? titleMatch[1].trim() : "";
+    const rawExcerpt = descMatch ? descMatch[1].trim() : "";
     const url = linkMatch ? linkMatch[1].trim() : "";
-    if (!title || !url) continue;
+    if (!rawTitle || !url) continue;
     // Só aceita http(s) — nunca javascript: nem dados arbitrários
     if (!/^https?:\/\//i.test(url)) continue;
-    // Rejeita referências de entidade não resolvidas (&xxe; etc.)
-    if (/&[a-zA-Z0-9#]+;/.test(title)) continue;
+
+    // Decodifica o texto do autor; entidade desconhecida (&xxe;) derruba o item.
+    const title = decodificarEntidades(rawTitle);
+    const excerptDecod = rawExcerpt ? decodificarEntidades(rawExcerpt) : "";
+    if (title === null || excerptDecod === null) continue;
+
     // Mantém PT E EN no array — o BlogSection filtra por locale
     // (PT mostra sem /en/, EN mostra com /en/). Antes filtrávamos EN aqui
     // e o modo EN do site ficava sem a seção DO BLOG (bug 15/08/2026).
@@ -71,7 +128,7 @@ export function parseRssItems(xml: string, max: number = MAX_POSTS): LifelogPost
       title,
       url,
       date: dateMatch ? dateMatch[1].trim() : undefined,
-      excerpt: descMatch ? descMatch[1].trim().slice(0, 220) : undefined,
+      excerpt: excerptDecod ? excerptDecod.slice(0, 220) : undefined,
       cover: cover && /^https?:\/\//i.test(cover) ? cover : undefined,
       project: projectMatch ? projectMatch[1].trim() : undefined,
       accent: accent && isValidHex(accent) ? accent : undefined,
@@ -81,7 +138,7 @@ export function parseRssItems(xml: string, max: number = MAX_POSTS): LifelogPost
   }
 
   // Ordena por data de publicação desc — posts PT/EN com a mesma pubDate
-  // (ex: grade cíclica 2 posts/dia) têm ordem instável no RSS; o portifólio
+  // (ex: grade cíclica 2 posts/dia) têm ordem instável no RSS; o portfólio
   // deve mostrar os 3 MAIS RECENTES, não os primeiros do XML (bug 09/08/2026).
   posts.sort((a, b) => {
     const da = Date.parse(a.date || "");

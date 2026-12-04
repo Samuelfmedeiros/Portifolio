@@ -100,6 +100,48 @@ describe('parseRssItems', () => {
     expect(posts).toHaveLength(0)
   })
 
+  // 🔴 03/12/2026 — real, medido em produção: o post "Meu agente disse
+  // 'pronto'. Ele estava mentindo." (02/12 14:40 GMT) NUNCA apareceu na home.
+  // Causa: o parser descartava qualquer título com entidade HTML ("),
+  // então posts com aspas no título desapareciam da seção DO BLOG.
+  it('decodifica entidades HTML do título em vez de descartar o post', () => {
+    const Q = '&' + 'quot;'
+    const rss = `<rss><channel><item>
+      <title>Meu agente disse ${Q}pronto${Q}. Ele estava mentindo.</title>
+      <link>https://lifelog.seu.pet/post/meu-agente-disse-pronto-ele-estava-mentindo/</link>
+      <pubDate>Wed, 02 Dec 2026 14:40:00 GMT</pubDate>
+      <description>Ele disse ${Q}pronto${Q} sem prova.</description>
+      <project>yurumi</project>
+      <accent>#b98a5e</accent>
+    </item></channel></rss>`
+    const posts = parseRssItems(rss)
+    expect(posts).toHaveLength(1)
+    expect(posts[0]?.title).toBe('Meu agente disse "pronto". Ele estava mentindo.')
+    expect(posts[0]?.excerpt).toBe('Ele disse "pronto" sem prova.')
+  })
+
+  it('decodifica entidade numérica e amp', () => {
+    const AP = '&' + '#39;'
+    const AMP = '&' + 'amp;'
+    const rss = `<rss><channel><item>
+      <title>O ${AP}feito${AP} sem prova e o ${AMP} que sobrou</title>
+      <link>https://lifelog.seu.pet/post/numerico/</link>
+    </item></channel></rss>`
+    const posts = parseRssItems(rss)
+    expect(posts).toHaveLength(1)
+    expect(posts[0]?.title).toBe("O 'feito' sem prova e o & que sobrou")
+  })
+
+  it('entidade DESCONHECIDA continua derrubando o item', () => {
+    const Q = '&' + 'quot;'
+    const XXE = '&' + 'xxe;'
+    const rss = `<rss><channel><item>
+      <title>Título ${Q}válido${Q} mas com ${XXE} no meio</title>
+      <link>https://lifelog.seu.pet/post/misto/</link>
+    </item></channel></rss>`
+    expect(parseRssItems(rss)).toHaveLength(0)
+  })
+
   it('retorna [] para XML vazio/inválido', () => {
     expect(parseRssItems('')).toEqual([])
     expect(parseRssItems('não é xml')).toEqual([])
