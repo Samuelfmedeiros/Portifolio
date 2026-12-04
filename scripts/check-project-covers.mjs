@@ -25,7 +25,14 @@
  *
  * A lista de projetos espelha EXATAMENTE o merge da home
  * (src/app/page.tsx getProjectData): repos da API + STATIC_PROJECTS, mesmos
- * filtros de exclusao. Divergencia aqui e falso negativo la.
+ * filtros de exclusao E a mesma curadoria (isCuratedRepo em
+ * src/lib/projectCuration.ts). Divergencia aqui e falso negativo la.
+ *
+ * Paridade de curadoria (medido 04/12/2026): o gate listava os 12 repos
+ * publicos da API como cards e apontava 4 "SEM_COBERTURA" de repo que nunca
+ * renderiza (sem topic `featured`, ou fork) — page.tsx filtra por
+ * isCuradoRepo, producao exibe 11 cards, todos com capa. Sinal inventado.
+ * Agora repo sem curadoria vai para nota NAO_CURADO, nao para o advisory.
  *
  * Fail-open SO em falha de medicao (API do GitHub fora, rede do CI): avisa e
  * segue, para nao pintar vermelho por infra. Fail-closed em achado real.
@@ -54,6 +61,20 @@ export const GITHUB_REPOS_API =
 /** Mesmos filtros de src/lib/github.ts (name.includes("test")) + page.tsx. */
 export const EXCLUDED_REPOS = ["SamuelFmedeiros", "arachne-mcp", "Arachne_Os_Crawl"];
 export const EXCLUDED_SUBSTRING = "test";
+
+/** Curadoria da home (projectCuration.ts) — o gate filtra igual. */
+export const CURATED_TOPIC = "featured";
+export const NEVER_LISTED_REPOS = ["SamuelFmedeiros", "arachne-mcp", "Arachne_Os_Crawl"];
+
+/**
+ * GITHUB_ALIASES de staticProjects.ts: repo renomeado no GitHub que ja tem
+ * card estatico. Sem isso o gate exigiria capa para um card que nao existe.
+ */
+export function parseGithubAliases(source) {
+  const block = source.match(/GITHUB_ALIASES\s*=\s*\[([^\]]*)\]/);
+  if (!block) return [];
+  return [...block[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+}
 
 /** Capa real tem corpo; abaixo disso e placeholder ou arquivo truncado. */
 export const MIN_BYTES = 5_000;
@@ -96,9 +117,65 @@ export function publicPath(url, publicDir = "public") {
  * `githubRepos` = nomes vindos da API (vazio se a API falhou). Static tem
  * precedencia, como na home; quem so veio da API carrega source "api".
  */
-export function effectiveProjects({ staticProjects, githubRepos = [] }) {
+/**
+ * @typedef {string | {name: string; fork?: boolean; topics?: string[]}} RepoEntrada
+ */
+
+/**
+ * Espelho de src/lib/projectCuration.ts (isCuratedRepo). A home só renderiza
+ * repo da API que passa por aqui; o gate precisa da MESMA regra ou acusa capa
+ * faltante em card que nunca existe.
+ *
+ * `aliases` = GITHUB_ALIASES de staticProjects.ts (repo renomeado que ja tem
+ * card estatico — nome novo nao pode criar card nem exigir capa).
+ *
+ * @param {{name: string; fork?: boolean; topics?: string[]}} repo
+ * @param {string[]} [aliases]
+ * @returns {boolean}
+ */
+export function isCuradoRepo(repo, aliases = []) {
+  if (repo.fork) return false;
+  const topics = repo.topics ?? [];
+  if (!topics.includes(CURATED_TOPIC)) return false;
+  if (topics.includes("agent-skills")) return false;
+  if (NEVER_LISTED_REPOS.includes(repo.name)) return false;
+  if (aliases.includes(repo.name)) return false;
+  return true;
+}
+
+/**
+ * Separa o que vira card do que nao vira. Entrada em STRING (testes antigos e
+ * chamadas legadas) nao carrega topic/fork — tratada como curada, preservando
+ * o comportamento anterior.
+ *
+ * @param {RepoEntrada[]} githubRepos
+ * @param {string[]} [aliases]
+ * @returns {{curados: string[]; naoCurados: string[]}}
+ */
+export function separarCurados(githubRepos = [], aliases = []) {
+  const curados = [];
+  const naoCurados = [];
+  for (const repo of githubRepos) {
+    if (typeof repo === "string") {
+      curados.push(repo);
+      continue;
+    }
+    (isCuradoRepo(repo, aliases) ? curados : naoCurados).push(repo.name);
+  }
+  return { curados, naoCurados };
+}
+
+/**
+ * Mesmo merge da home: repos curados da API + STATIC_PROJECTS, dedup por nome
+ * com precedencia do estatico.
+ *
+ * @param {{staticProjects: Array<{name: string; imageUrl?: string; videoUrl?: string; source?: string}>; githubRepos?: RepoEntrada[]; aliases?: string[]}} args
+ */
+export function effectiveProjects({ staticProjects, githubRepos = [], aliases = [] }) {
   const map = new Map();
-  for (const name of githubRepos) {
+  for (const repo of githubRepos) {
+    const name = typeof repo === "string" ? repo : repo.name;
+    if (typeof repo !== "string" && !isCuradoRepo(repo, aliases)) continue;
     map.set(name, { name, imageUrl: "", videoUrl: "", source: "api" });
   }
   for (const p of staticProjects) map.set(p.name, p);
@@ -118,6 +195,10 @@ function defaultSize(path) {
 /**
  * Separa o que bloqueia do que e apenas sinal.
  * `readSize` e injetado para o teste simular arquivo ausente/quebrado.
+ *
+ * @param {Array<{name: string; imageUrl?: string; videoUrl?: string; source?: string}>} projects
+ * @param {{publicDir?: string; readSize?: (p: string) => number | null}} [options]
+ * @returns {{blocking: Array<{name: string; reason: string}>; advisory: Array<{name: string; reason: string}>; violations: Array<{name: string; reason: string}>; checked: number}}
  */
 export function validateProjects(projects, { publicDir = "public", readSize } = {}) {
   const size = readSize || defaultSize;
@@ -201,9 +282,11 @@ async function fetchGithubRepos() {
   if (!res.ok) throw new Error(`GitHub API ${res.status}`);
   const repos = await res.json();
   return repos
-    .map((r) => r.name)
-    .filter((n) => !String(n).includes(EXCLUDED_SUBSTRING))
-    .filter((n) => !EXCLUDED_REPOS.includes(n));
+    .filter((r) => !String(r.name).includes(EXCLUDED_SUBSTRING))
+    .filter((r) => !EXCLUDED_REPOS.includes(r.name))
+    // topic e fork vem da API: sem isso o gate nao consegue aplicar a mesma
+    // curadoria da home e acusa capa em card que nunca renderiza.
+    .map((r) => ({ name: r.name, fork: !!r.fork, topics: Array.isArray(r.topics) ? r.topics : [] }));
 }
 
 /** Mede o site publicado: fallback no HTML + cada capa baixada de verdade. */
@@ -263,10 +346,12 @@ async function main() {
       report.blocking = r.blocking;
       report.advisory = r.advisory;
     } else {
-      const staticProjects = parseStaticProjects(readFileSync("src/lib/staticProjects.ts", "utf8"));
+      const staticSource = readFileSync("src/lib/staticProjects.ts", "utf8");
+      const staticProjects = parseStaticProjects(staticSource);
       if (!staticProjects.length) {
         report.notes.push("nao consegui parsear STATIC_PROJECTS — checagem abortada");
       }
+      const aliases = parseGithubAliases(staticSource);
       let githubRepos = [];
       try {
         githubRepos = await fetchGithubRepos();
@@ -275,7 +360,16 @@ async function main() {
         // falha de medicao: nao pinta o CI de vermelho por infra
         report.notes.push(`GitHub API indisponivel (${err.message}) — repos novos nao checados`);
       }
-      const r = validateProjects(effectiveProjects({ staticProjects, githubRepos }), {
+      const { naoCurados } = separarCurados(githubRepos, aliases);
+      // repo que ja tem card estatico NAO e "novo sem capa": o estatico ganha
+      // no merge (page.tsx) e a capa dele ja foi validada acima.
+      const nomesEstaticos = new Set(staticProjects.map((p) => p.name));
+      for (const name of naoCurados.filter((n) => !nomesEstaticos.has(n))) {
+        report.notes.push(
+          `NAO_CURADO=${name} (sem topic featured / fork / agent-skills / alias) — nao vira card em page.tsx`,
+        );
+      }
+      const r = validateProjects(effectiveProjects({ staticProjects, githubRepos, aliases }), {
         publicDir: "public",
       });
       report.measured = true;

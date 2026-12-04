@@ -11,6 +11,9 @@ import {
   publicPath,
   MIN_BYTES,
   liveViolations,
+  isCuradoRepo,
+  separarCurados,
+  parseGithubAliases,
 } from "../../scripts/check-project-covers.mjs";
 
 // Mock global fetch for live mode tests
@@ -201,6 +204,64 @@ describe("check-project-covers — branches de validateProjects", () => {
     const projects = [{ name: "novid", imageUrl: "/projects/n.webp", videoUrl: "", source: "static" }];
     const { blocking } = validateProjects(projects, { readSize: () => 10000 });
     expect(blocking).toEqual([]);
+  });
+});
+
+describe("check-project-covers — curadoria (paridade com page.tsx/projectCuration.ts)", () => {
+  it("so passa repo com topic featured, sem fork e sem alias", () => {
+    const aliases = ["roger-Test-Loops-mlops"];
+    expect(isCuradoRepo({ name: "novo", fork: false, topics: ["featured"] }, aliases)).toBe(true);
+    expect(isCuradoRepo({ name: "novo", fork: true, topics: ["featured"] }, aliases)).toBe(false);
+    expect(isCuradoRepo({ name: "novo", fork: false, topics: ["outro"] }, aliases)).toBe(false);
+    expect(isCuradoRepo({ name: "novo", fork: false, topics: [] }, aliases)).toBe(false);
+    expect(isCuradoRepo({ name: "novo", fork: false, topics: ["featured", "agent-skills"] }, aliases)).toBe(false);
+    expect(isCuradoRepo({ name: "roger-Test-Loops-mlops", fork: false, topics: ["featured"] }, aliases)).toBe(false);
+    expect(isCuradoRepo({ name: "arachne-mcp", fork: false, topics: ["featured"] }, aliases)).toBe(false);
+  });
+
+  it("separa curados de nao curados e mantem compat com entrada em string", () => {
+    const repos = [
+      { name: "curado", fork: false, topics: ["featured"] },
+      { name: "fork", fork: true, topics: ["featured"] },
+      { name: "sem-topic", fork: false, topics: [] },
+    ];
+    const { curados, naoCurados } = separarCurados(repos, []);
+    expect(curados).toEqual(["curado"]);
+    expect(naoCurados).toEqual(["fork", "sem-topic"]);
+    // legado: chamada antiga passa string (sem topic/fork) e nao regride
+    expect(separarCurados(["Arachne"]).curados).toEqual(["Arachne"]);
+  });
+
+  it("le GITHUB_ALIASES do staticProjects real", () => {
+    const aliases = parseGithubAliases(STATIC_SRC);
+    expect(aliases).toContain("roger-Test-Loops-mlops");
+  });
+
+  it("repo sem curadoria NAO gera SEM_COBERTURA — card que nao existe na home", () => {
+    // defeito medido em producao 04/12/2026: gate listava os 12 repos publicos
+    // da API como cards e apontava 4 sem capa; page.tsx filtra por curadoria e
+    // a home renderiza 11 cards, todos com capa. Sinal inventado.
+    const repos = [
+      { name: "sem-topic", fork: false, topics: [] },
+      { name: "fork-como", fork: true, topics: ["featured"] },
+    ];
+    const projects = effectiveProjects({
+      staticProjects: [{ name: "Arachne", imageUrl: "/projects/arachne.webp", videoUrl: "", source: "static" }],
+      githubRepos: repos,
+    });
+    expect(projects.map((p) => p.name)).toEqual(["Arachne"]);
+    const { blocking, advisory } = validateProjects(projects, ONLY_FALLBACK);
+    expect(blocking).toEqual([]);
+    expect(advisory).toEqual([]);
+  });
+
+  it("repo CURADO sem capa continua sendo sinal (advisory, nao bloqueio)", () => {
+    const projects = effectiveProjects({
+      staticProjects: [],
+      githubRepos: [{ name: "promovido-sem-capa", fork: false, topics: ["featured"] }],
+    });
+    const { advisory } = validateProjects(projects, ONLY_FALLBACK);
+    expect(advisory.map((a) => a.name)).toEqual(["promovido-sem-capa"]);
   });
 });
 
