@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# pre-commit versionado (sem dependência externa — lefthook não está instalado
+# neste host). Ativado por `git config core.hooksPath .githooks` no repo.
+#
+# Regra: o erro tem de aparecer ANTES do commit, não só no CI — 7 dos 8 repos
+# principais não tinham hook local (medido 04/12/2026).
+set -u
+
+RAIZ=$(git rev-parse --show-toplevel) || exit 1
+STAGED=$(git diff --cached --name-only --diff-filter=ACM)
+[ -z "$STAGED" ] && exit 0
+
+FAIL=0
+
+# ── 1. Proteção: .env e secret hardcoded ──────────────────────────────
+bash "$RAIZ/.githooks/protect-secrets.sh" || FAIL=1
+
+# ── 2. Lint do que é Python (ruff; config do repo manda) ──────────────
+PY_STAGED=$(printf '%s\n' "$STAGED" | grep -E '\.py$' || true)
+if [ -n "$PY_STAGED" ]; then
+  if command -v ruff >/dev/null 2>&1; then
+    # shellcheck disable=SC2086
+    ruff check $PY_STAGED || FAIL=1
+  else
+    echo "aviso: ruff ausente — lint de Python pulado (instale: pip install ruff)"
+  fi
+fi
+
+if [ "$FAIL" -ne 0 ]; then
+  echo "Commit abortado (pre-commit local). Corrija ou use --no-verify com motivo."
+  exit 1
+fi
+exit 0
