@@ -38,6 +38,12 @@ jobs:
       # (medido: HTTP 200, text/plain). O *.vercel.app nao e mais submetido —
       # duas URLs concorrentes para o mesmo conteudo diluem a indexacao.
       INDEXNOW_HOST: portifolio.seu.pet
+      # 04/12/2026: o secret existia mas NUNCA era injetado aqui — o step só
+      # enxergava INDEXNOW_HOST, e `process.env.INDEXNOW_KEY` chegava vazio,
+      # então o path virava /.txt e o job morria com exit 1 em todo push.
+      # O script remove o fallback hardcoded de propósito (48ab2f6), então sem
+      # esta linha a submissão não funciona de jeito nenhum.
+      INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
 
     steps:
       - uses: actions/checkout@v4
