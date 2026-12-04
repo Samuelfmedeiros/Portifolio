@@ -13,7 +13,7 @@
  */
 
 const HOST = process.env.INDEXNOW_HOST || 'portifolio.seu.pet';
-const KEY = process.env.INDEXNOW_KEY || '88232e858891487ce38601cfa8976794';
+const KEY = process.env.INDEXNOW_KEY || '';
 const DRY = process.argv.includes('--dry');
 const LIMIT_ARG = process.argv.indexOf('--limit');
 const LIMIT = LIMIT_ARG > -1 ? Number(process.argv[LIMIT_ARG + 1]) : 0;
