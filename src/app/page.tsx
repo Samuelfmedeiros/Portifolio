@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ProfileSection } from "@/components/ProfileSection";
 import { ProjectHangar } from "@/components/ProjectHangar";
@@ -16,6 +17,35 @@ import ShopCtaFim from "@/components/ShopCtaFim";
 // ISR: revalida a página a cada 30min — garante que posts novos do LifeLog
 // apareçam na seção Blog sem precisar de novo deploy (Samuel 09/08/2026).
 export const revalidate = 1800;
+
+/**
+ * 🔴 04/12/2026 — canonical da HOME saía com `/index` no final em produção.
+ *
+ * Medido em https://portifolio.seu.pet/ (04/12/2026): `<link rel="canonical"
+ * href="https://portifolio.seu.pet/index">` e os DOIS hreflang (`pt-BR`,
+ * `x-default`) no mesmo formato. A home é a URL mais importante do site — com
+ * `/index` ela virava uma página DIFERENTE da que o Google indexa em `/`, e o
+ * hreflang apontava para uma URL canônica que ninguém visita.
+ *
+ * Causa raiz: o layout raiz declara `alternates.canonical: "./"` (relativo à
+ * rota atual). Nas rotas filhas isso funciona (`/privacidade`, `/termos`,
+ * `/servico` medidos corretos), mas na raiz o Next resolve `"./"` contra o
+ * pathname `/` e devolve `/index`.
+ *
+ * Correção: absoluto aqui na home, só nela. `languages` é redeclarado porque o
+ * Next mescla `alternates` de forma rasa — sobrescrever só `canonical` perderia
+ * os hreflang do layout. As outras rotas continuam herdando o layout, que está
+ * certo nelas.
+ */
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+    languages: {
+      "pt-BR": "/",
+      "x-default": "/",
+    },
+  },
+};
 
 async function getProjectData() {
   const repos = await getRepos();
