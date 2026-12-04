@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { projectOpenId, slugId } from './analyticsTaxonomy';
 
 /**
  * Contrato da taxonomia de `ui_click`.
@@ -9,6 +10,10 @@ import { join } from 'node:path';
  * correto, mas o DOM nao tinha NENHUM `[data-analytics-id]` — `ui_click` era
  * zero evento. Testar o handler nao pega isso: o defeito estava na marcacao.
  * Aqui a marcacao e o contrato.
+ *
+ * Medido em producao 04/12/2026: o id do card derivava de
+ * `repo.name.toLowerCase()` e o nome "Skills Shop" gerava
+ * `project.open.skills shop` — com espaco no meio. Regressione presa aqui.
  */
 
 const RAIZ = join(process.cwd(), 'src', 'components');
@@ -21,6 +26,31 @@ function fonte(arquivo: string): string {
 function idsEstaticos(arquivo: string): string[] {
   return [...fonte(arquivo).matchAll(/data-analytics-id="([^"]+)"/g)].map((m) => m[1]);
 }
+
+describe('slug de id de analytics', () => {
+  it.each([
+    ['Skills Shop', 'skills-shop'],
+    ['Arachne', 'arachne'],
+    ['DogWalk', 'dogwalk'],
+    ['roger-mlops', 'roger-mlops'],
+    ['AÇÃO & Café', 'acao-cafe'],
+    ['  Espaço   Duplo  ', 'espaco-duplo'],
+  ])('slugId(%j) = %j', (nome, esperado) => {
+    expect(slugId(nome)).toBe(esperado);
+  });
+
+  it('nenhum id gerado contem espaco ou maiuscula', () => {
+    for (const nome of ['Skills Shop', 'Arachne', 'DogWalk', 'AÇÃO & Café', 'roger-mlops']) {
+      const id = projectOpenId(nome);
+      expect(id).not.toMatch(/\s/);
+      expect(id).toBe(id.toLowerCase());
+    }
+  });
+
+  it('id do card comeca com project.open.', () => {
+    expect(projectOpenId('Skills Shop')).toBe('project.open.skills-shop');
+  });
+});
 
 describe('taxonomia de data-analytics-id', () => {
   it.each([
@@ -41,8 +71,10 @@ describe('taxonomia de data-analytics-id', () => {
     expect(idsEstaticos(arquivo)).toContain(id);
   });
 
-  it('o card de projeto carrega id por projeto (GlassCard repassa o atributo)', () => {
-    expect(fonte('ProjectHangar.tsx')).toContain('data-analytics-id={`project.open.${repo.name.toLowerCase()}`}');
+  it('o card de projeto deriva o id pelo slug, nunca pelo nome cru', () => {
+    // Regressao 04/12/2026: `repo.name.toLowerCase()` gerava "skills shop".
+    expect(fonte('ProjectHangar.tsx')).toContain('data-analytics-id={projectOpenId(repo.name)}');
+    expect(fonte('ProjectHangar.tsx')).not.toContain('project.open.${repo.name.toLowerCase()}');
     // GlassCard precisa TIPAR o atributo: `...rest` sem tipo = erro de compilacao.
     const glass = fonte('GlassCard.tsx');
     expect(glass).toContain('"data-analytics-id"?: string;');

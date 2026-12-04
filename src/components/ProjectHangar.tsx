@@ -13,6 +13,7 @@ import { useAnalytics } from "@/hooks/useAnalytics";
 import { useMounted } from "@/hooks/useMounted";
 import { useLanguage } from "@/lib/i18n";
 import { getProjectI18n } from "@/lib/profileData";
+import { projectOpenId } from "@/lib/analyticsTaxonomy";
 import { ProjectModal } from "./ProjectModal";
 import { ProjectCoverFallback } from "./ProjectCoverFallback";
 
@@ -146,7 +147,7 @@ function ProjectCard({ repo, index: i, onSelect }: { repo: Repo; index: number; 
         delay={0}
         onClick={handleClick}
         className={`group relative h-full flex flex-col overflow-hidden cursor-pointer transition-all duration-300 hover:scale-[1.03]`}
-        data-analytics-id={`project.open.${repo.name.toLowerCase()}`}
+        data-analytics-id={projectOpenId(repo.name)}
         data-analytics-label={repo.name}
         tabIndex={0}
         onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleClick(); } }}
