@@ -1,5 +1,35 @@
 # 🛸 Portifolio Samuel — Session State
 
+## Sessão 2026-12-04 (worker ui do loop) — gap 'Desenv|' curado: TypeWriter revela só palavras inteiras
+
+Gap da rodada (visual/mobile): texto visível do subtítulo aparecia **"Desenv|"** —
+quadro no MEIO da digitação, lido como truncamento/lixo de edição.
+
+- **Causa raiz:** a revelação caractere a caractere de `TypeWriter` exibia a palavra
+  pela metade + cursor. Não era CSS de corte (medido: zero `scrollWidth > clientWidth`
+  em 390px) — era o quadro intermediário da animação.
+- **Cura (mínima, só apresentação):** `revelarPalavrasInteiras(digitado, frase)` em
+  `src/components/TypeWriter.tsx` — enquanto a palavra atual está sendo digitada ou
+  apagada, o visível para no último limite de palavra; palavra recém-fechada aparece
+  inteira (sem esperar o espaço); frase completa segue inteira na pausa. `aria-label`,
+  caret `aria-hidden` e estados de animação intactos.
+- **Testes novos (6 unit + 2 e2e):** `src/components/TypeWriter.word-reveal.test.tsx`
+  trava a PROPRIEDADE (nenhum quadro, digitando ou apagando, com palavra pela metade)
+  — prova RED→GREEN: 4/6 falham contra o componente pré-fix. `tests/hero-typewriter-mobile.spec.ts`
+  (viewport 390x844, animação LIGADA) grava **todo** change de texto via MutationObserver
+  (`characterData+childList`, não depende da cadência do polling) por 12s de ciclos
+  completos e exige: nenhum quadro com palavra pela metade, frase completa exibida,
+  ciclo avançando de frase, cursor `aria-hidden` e zero corte horizontal.
+- **Verificação:** unit 32/32 (2 arquivos existentes do TypeWriter + word-reveal +
+  HeroSection) · e2e mobile 2/2 passed (17.6s) · `pnpm build` ok · eslint 0 erro nos
+  3 arquivos tocados (1 warning `exhaustive-deps` pré-existente, também no pré-fix).
+- **Commits:** `5e00146` fix(ui) · `6bd8cc0` test(ui unit) · `988a9f5` test(e2e).
+- **Pitfall que vale para o loop:** `npx playwright test` engolia a saída neste shell
+  (só o warn do npm aparecia) — rodar `./node_modules/.bin/playwright test` direto.
+- Fora do gap e NÃO tocado: a frase completa quebra em 2 linhas dentro do `h-7` do
+  subtítulo em mobile (spill de ~12px na margem própria, sem corte nem colisão) —
+  mudar altura mexe em baseline VRT, que é domínio do critic.
+
 ## Sessão 2026-12-04 (worker general do loop) — 57 testes novos em 4 módulos sem cobertura + trim no href de pagamento
 
 Gap apontado pelo critic: **"sem testes novos nesta rodada"**. (A outra linha do
