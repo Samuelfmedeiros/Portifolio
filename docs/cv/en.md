@@ -54,7 +54,7 @@ Information Technology professional with experience in data analysis and full st
 
 ## Education
 
-Postgraduate in Data Science and Big Data Analytics — IESB University Center (in progress)
+Postgraduate in Data Science and Machine Learning Engineering — IESB University Center (in progress)
 
 Bachelor's Degree in Systems Analysis and Development — IESB University Center
 

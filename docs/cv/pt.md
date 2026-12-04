@@ -54,7 +54,7 @@ Profissional de Tecnologia da Informação com experiência em análise de dados
 
 ## Formação Acadêmica
 
-Pós-graduação em Ciência de Dados e Big Data Analytics — Centro Universitário IESB (em andamento)
+Pós-graduação em Ciência de Dados e Machine Learning Engineering — Centro Universitário IESB (em andamento)
 
 Graduação em Análise e Desenvolvimento de Sistemas — Centro Universitário IESB
 

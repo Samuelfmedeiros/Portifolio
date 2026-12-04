@@ -47,7 +47,7 @@ const TIMELINE_PT: TimelineItem[] = [
   {
     type: "education",
     period: "Em Andamento",
-    title: "Pós-graduação em Ciência de Dados e Big Data Analytics",
+    title: "Pós-graduação em Ciência de Dados e Machine Learning Engineering",
     company: "IESB",
     description: "Curso de pós-graduação focado em Ciência de Dados e Machine Learning Engineering no IESB. Estudo aprofundado de algoritmos de ML (regressão, classificação, clustering, redes neurais), engenharia de features, avaliação de modelos, deployment em produção. Domínio de SQL para análise exploratória, Power BI para visualização de dados, Python (pandas, numpy, scikit-learn, tensorflow) para modelagem preditiva e ETL.",
     tags: ["Data Science", "Machine Learning", "SQL", "Python"],
@@ -113,9 +113,9 @@ const TIMELINE_EN: TimelineItem[] = [
   {
     type: "education",
     period: "In Progress",
-    title: "Postgraduate in Data Science and Big Data Analytics",
+    title: "Postgraduate in Data Science and Machine Learning Engineering",
     company: "IESB",
-    description: "Postgraduate course focused on Data Science and Big Data Analytics at IESB. In-depth study of ML algorithms (regression, classification, clustering, neural networks), feature engineering, model evaluation, production deployment. Mastery of SQL for exploratory analysis, Power BI for data visualization, Python (pandas, numpy, scikit-learn, tensorflow) for predictive modeling and ETL.",
+    description: "Postgraduate course focused on Data Science and Machine Learning Engineering at IESB. In-depth study of ML algorithms (regression, classification, clustering, neural networks), feature engineering, model evaluation, production deployment. Mastery of SQL for exploratory analysis, Power BI for data visualization, Python (pandas, numpy, scikit-learn, tensorflow) for predictive modeling and ETL.",
     tags: ["Data Science", "Machine Learning", "SQL", "Python"],
     skillsUsed: ["Python", "Machine Learning", "SQL & PostgreSQL"],
   },
@@ -302,7 +302,7 @@ const ABOUT_PT = {
     'Sou <strong>Samuel Medeiros</strong>, Desenvolvedor Full Stack e Analista de Dados com sede em Brasília/DF. Minha atuação combina engenharia de software com análise de dados — construo plataformas web completas enquanto extraio insights estratégicos de dados complexos.',
     'No desenvolvimento, trabalho com <strong>Next.js, React, TypeScript, FastAPI e Python</strong> para criar aplicações escaláveis. Minha stack inclui PostgreSQL para bancos de dados relacionais, Stripe Connect para pagamentos e Docker para containerização. Já entreguei projetos como um scraper inteligente com RAG semântico (Arachne), um hub pessoal multi-tenant (Capivara), e um marketplace pet com pagamentos Stripe (DogWalk).',
     'Na análise de dados, sou especialista em <strong>Power BI, SQL e Python</strong> — crio dashboards interativos, pipelines de ETL, e modelos preditivos com machine learning. Minha experiência na Agência Nacional de Águas (ANA) envolveu análise de dados hídricos em larga escala, automação de processos e relatórios executivos para tomada de decisão em políticas públicas.',
-    'Atualmente curso Pós-graduação em Ciência de Dados e Big Data Analytics no IESB, e mantenho aprendizado contínuo em LLMs locais (Ollama, llama.cpp), CI/CD com GitHub Actions, e arquiteturas serverless. Acredito que tecnologia de qualidade começa com código limpo, testes automatizados e documentação clara.',
+    'Atualmente curso Pós-graduação em Ciência de Dados e Machine Learning Engineering no IESB, e mantenho aprendizado contínuo em LLMs locais (Ollama, llama.cpp), CI/CD com GitHub Actions, e arquiteturas serverless. Acredito que tecnologia de qualidade começa com código limpo, testes automatizados e documentação clara.',
   ],
 };
 
@@ -313,7 +313,7 @@ const ABOUT_EN = {
     'I\'m <strong>Samuel Medeiros</strong>, a Full Stack Developer and Data Analyst based in Brasília/DF. My work combines software engineering with data analysis — I build complete web platforms while extracting strategic insights from complex data.',
     'In development, I work with <strong>Next.js, React, TypeScript, FastAPI and Python</strong> to build scalable applications. My stack includes PostgreSQL for relational databases, Stripe Connect for payments and Docker for containerization. I\'ve delivered projects like an intelligent scraper with semantic RAG (Arachne), a multi-tenant personal hub (Capivara), and a pet marketplace with Stripe payments (DogWalk).',
     'In data analysis, I specialize in <strong>Power BI, SQL and Python</strong> — creating interactive dashboards, ETL pipelines, and predictive models with machine learning. My experience at the National Water Agency (ANA) involved large-scale water data analysis, process automation and executive reports for decision-making in public policy.',
-    'I\'m currently pursuing a Postgraduate degree in Data Science and Big Data Analytics at IESB, and maintain continuous learning in local LLMs (Ollama, llama.cpp), CI/CD with GitHub Actions, and serverless architectures. I believe quality technology starts with clean code, automated testing and clear documentation.',
+    'I\'m currently pursuing a Postgraduate degree in Data Science and Machine Learning Engineering at IESB, and maintain continuous learning in local LLMs (Ollama, llama.cpp), CI/CD with GitHub Actions, and serverless architectures. I believe quality technology starts with clean code, automated testing and clear documentation.',
   ],
 };
 

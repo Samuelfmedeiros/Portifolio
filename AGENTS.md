@@ -297,7 +297,7 @@ Sem evidência real (testes + screenshot + nota + PDF entregue) NÃO é entrega 
 
 ### 🚀 Features
 - **feat(cv)**: CVs ATS-friendly PT/EN — corrige cópia EN=PT literal, fontes de verdade md + gerador/validador; ats-score (nota 96/100) (`118bd26`, `100b5d6`, `a01c22d`)
-- **feat(cv+site)**: links Site/GitHub + 5 keywords reais (98.8/100), alinha profileData com CV (Supabase→PG/Stripe/Pages, Hitss Azure/M365, TRT 2017-2020, pós Ciência de Dados e Big Data Analytics), metadata stack real (`896f629`)
+- **feat(cv+site)**: links Site/GitHub + 5 keywords reais (98.8/100), alinha profileData com CV (Supabase→PG/Stripe/Pages, Hitss Azure/M365, TRT 2017-2020, pós Ciência de Dados e Machine Learning Engineering), metadata stack real (`896f629`)
 
 ### 🔧 Fixes
 - **fix(react)**: hydration #418 — LanguageProvider inicia com pt determinístico, locale real detectado pós-mount (`a94ca22`)
