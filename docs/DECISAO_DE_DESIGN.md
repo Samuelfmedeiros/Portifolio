@@ -107,3 +107,104 @@ Variante B — ler o layout no `useLayoutEffect` antes do paint: descartada,
 Variante C — subir o limiar do `scrollHeight` e ignorar o caso da página curta:
 descartada, deixa o banner escondido em telas altas (bug funcional).
 
+## Decisão 04/12/2026 — registro retroativo das decisões desde a base 47ee019
+
+O `design-guard` compara a base `47ee019` com o HEAD e exige que todo arquivo sob
+`ui_paths` esteja citado aqui. O master chegou em 04/12 com 16 arquivos sem
+registro — vermelho que não era de um commit só, e que escurecia o gate para
+todo push novo. Registro abaixo, cada item com o antes/depois medido no commit
+que o introduziu.
+
+### Curadoria e taxa de análise — `fd3226c`, `2b99cd0`
+
+Arquivos: `src/lib/analyticsTaxonomy.ts`, `src/lib/analyticsTaxonomy.test.ts`,
+`src/components/ProjectHangar.tsx`, `src/lib/coverGate.test.ts`
+
+Antes: o id do card saía do nome do repo, e "skills shop" virava id com espaço —
+evento de analytics quebrado. O gate de capas listava os 12 repos da API como
+cards e apontava 4 `SEM_COBERTURA` de repo que nunca renderiza (a home filtra por
+curadoria): sinal inventado no canal que o Samuel lê.
+
+Depois: id em slug; o gate passa a filtrar pela MESMA regra da home
+(`isCuratedRepo`/`separarCurados` espelhando `projectCuration.ts`) e repo sem
+curadoria vira nota `NAO_CURADO` visível, não advisory.
+
+Variante A — espelhar `projectCuration.ts` no gate (escolhida): uma só regra,
+duas entradas.
+
+Variante B — filtrar no `page.tsx` e manter o gate como advisory: descartada, o
+sinal falso continuava chegando em quem lê.
+
+### Links de pagamento — `ce75456`, `30e8566`
+
+Arquivos: `src/lib/mercadopago-consulting.ts`, `src/lib/stripe-consulting.ts`,
+`src/lib/consulting-links.test.ts`
+
+Antes: o link de pagamento entrava cru no `href`; espaço no fim some com o
+pagamento sem erro nenhum.
+
+Depois: `trim` antes de virar `href`, mais contrato de teste dos dois provedores.
+
+Variante A — trim no helper (escolhida): corre em um lugar só.
+
+Variante B — validar na página que renderiza: descartada, duplica a regra em
+cada consumidor.
+
+### Herói mobile e tier de dispositivo — `5e00146`, `6bd8cc0`, `01d4226`
+
+Arquivos: `src/components/TypeWriter.tsx`,
+`src/components/TypeWriter.word-reveal.test.tsx`, `src/hooks/useDeviceTier.test.ts`,
+`src/lib/images.test.ts`
+
+Antes: no mobile o herói passava por um quadro `Desenv|` no meio da digitação; o
+helper de URL de imagem e o tier de dispositivo não tinham contrato.
+
+Depois: revelação só por palavras inteiras — nenhum quadro mostra `Desenv|` —
+e contratos novos para os dois helpers.
+
+Variante A — revealer por palavra inteira (escolhida): some o quadro quebrado em
+todas as telas.
+
+Variante B — esconder o cursor durante a digitação: descartada, o cursor suma
+também nas telas onde ele funciona.
+
+### RSS do LifeLog e canonical da home — `eea9365`, `af561e8`
+
+Arquivos: `src/lib/lifelogRss.ts`, `src/lib/lifelogRss.test.ts`,
+`src/test/home-canonical.test.ts`
+
+Antes: o parser descartava qualquer título com entidade (`"`), então posts
+do LifeLog com aspas nunca entravam na home e 3 "rebuilds" não curavam nada — o
+defeito era do parse, não do deploy. Medido em 04/12: o canonical e os dois
+hreflang da home saíam com `/index`, declarando uma página diferente da que o
+Google indexa em `/`.
+
+Depois: entidades seguras (nomeadas + numéricas) são decodificadas e o item só
+cai quando sobra referência desconhecida — proteção XXE intacta. Na home,
+`metadata` próprio com canonical e `languages` absolutos; `languages` é
+redeclarado porque o Next mescla `alternates` de forma rasa.
+
+Variante A — whitelist nomeada + numéricas, `null` quando sobra desconhecida
+(escolhida): resolve o texto legítimo e mantém o descarte do resto.
+
+Variante B — biblioteca de decodificação: descartada, resolveria entidade
+arbitrária e abriria exatamente a porta que o guarda fecha.
+
+Variante C do canonical — corrigir `"./"` no layout para todas as rotas:
+descartada, o relativo está correto nas filhas (`/privacidade`, `/termos`,
+`/servico` medidos certos); a raiz é o único caso que resolve para `/index`.
+
+### Dados do perfil — `43fc435`
+
+Arquivos: `src/lib/profileData.ts`, `src/lib/profileData.test.ts`
+
+Antes: o contrato bilíngue PT/EN não tinha trava — chave ausente caía no fallback
+PT e o modo inglês passava a mostrar português sem ninguém notar.
+
+Depois: contrato de paridade de chave, período e nível.
+
+Variante A — teste de contrato (escolhida): falha no CI, não em produção.
+
+Variante B — checagem em runtime com aviso: descartada, o defeito continuaria
+visível para o visitante antes de alguém ler o aviso.
+
