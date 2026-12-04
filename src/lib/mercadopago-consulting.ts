@@ -8,7 +8,7 @@ export const MP_CONSULTING_CONFIG = {
   /** Checkout Pro link URL. Set via NEXT_PUBLIC_MP_CONSULTING_LINK */
   get paymentLink(): string {
     const value = process.env.NEXT_PUBLIC_MP_CONSULTING_LINK;
-    return value ?? "";
+    return (value ?? "").trim();
   },
   /** Whether Mercado Pago consulting is enabled */
   get enabled(): boolean {
