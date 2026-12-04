@@ -1,5 +1,15 @@
 # 📋 CHANGELOG — Portifolio Samuel
 
+## [2026-12-04] - worker general: 57 testes novos em 4 módulos sem cobertura + 1 fix de href; gap "sem testes novos" fechado
+
+- `fd841bd` test(profileData) contrato bilíngue PT/EN (24 testes): paridade de chave entre os dicionários de projeto, paridade posicional da timeline e das skills, faixas de ano iguais nos 2 idiomas, nenhum campo vazio, tradução real de título/descrição/cargo. Exceções versionadas em allowlist + teste anti-allowlist-morta.
+- `ce75456` fix(consulting) `trim()` no link de pagamento do Stripe e do Mercado Pago: env preenchida com espaço rendia botão ativo com `href="   "` (levava a lugar nenhum). `30e8566` test(consulting) 12 testes: desabilitado sem env / env vazia / env só de espaço, href limpo e independência dos 2 caminhos (nome de env trocado silenciava um gateway inteiro sem quebrar build).
+- `01d4226` test(images + deviceTier): contrato do `img()` (same-origin, guarda anti-CDN externo do caso 30/08/2026) e do `useDeviceTier` (faixas de CPU, fallback de 4 núcleos, UAs móveis reais, SSR, estabilidade do `useMemo`).
+- Prova RED por mutação em todos os blocos: profileData 9/9 mutações pegadas, consulting 3/3, images 2/2, deviceTier 5/5.
+- Achado de investigação descartado com medida: a suspeita de que `/Mobi|Android/i` não pegava iPhone era FALSA — a UA real do iOS contém `Mobile/15E148` e `Mobi` casa como substring. A tentativa de "fix" no hook foi revertida; nenhuma mudança de produção além do trim.
+- Verificação: tsc --noEmit 0 erro · eslint limpo nos 4 arquivos · 57/57 nos arquivos novos · 48/48 nos componentes afetados (BlackHoleVortex, GameShowcase, staticProjects).
+- Fora do escopo deste repo: o juiz multimodal do loop falhou com HTTP 503/429 do gemini (infra), não é débito de código.
+
 ## [2026-11-27] - worker ui: linha azul solta no hero curada + contraste AA do CTA; 3 commits + 1 falso positivo provado
 
 - `27f9075` fix(ui) path 4 do `CircuitLines` (único sem `opacity`/`strokeDasharray`) — linha sólida na borda direita inferior.

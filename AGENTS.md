@@ -1,5 +1,29 @@
 # 🛸 Portifolio Samuel — Session State
 
+## Sessão 2026-12-04 (worker general do loop) — 57 testes novos em 4 módulos sem cobertura + trim no href de pagamento
+
+Gap apontado pelo critic: **"sem testes novos nesta rodada"**. (A outra linha do
+relatório — juiz multimodal em HTTP 503/429 do gemini — é infra, não código.)
+
+Quatro módulos de `src/` que alimentavam a página sem nenhum teste próprio, com
+assert real e **prova RED por mutação** em todos (profileData 9/9, consulting
+3/3, images 2/2, deviceTier 5/5 — toda mutação quebrou a suíte, e o arquivo
+voltou ao original depois):
+
+| Módulo | Contrato coberto | Achado |
+|---|---|---|
+| `src/lib/profileData.ts` (342 linhas, zero teste) | paridade de chave PT/EN dos dicionários de projeto, paridade posicional de timeline e skills, mesmas faixas de ano, nenhum campo vazio, tradução real | 3 asserts "óbvios" que escrevi primeiro estavam errados (`period` é traduzido por design; descrição idêntica é normal em skill de nome próprio; nome de skill localizado é exceção) — viraram allowlist versionada com teste anti-allowlist-morta |
+| `src/lib/stripe-consulting.ts` + `mercadopago-consulting.ts` | env → `enabled`/`paymentLink`, href limpo, independência dos 2 gateways | **fix real**: `env` com espaço rendia botão ativo com `href="   "` (`!!"   "` é `true`) — pagamento que não leva a lugar nenhum. `trim()` nos 2 configs |
+| `src/lib/images.ts` | same-origin, barra não duplicada, URL absoluta preservada, guarda anti-host-externo | regressão documentada de 30/08/2026 (CDN externo = card vazio) agora tem teste |
+| `src/hooks/useDeviceTier.ts` | faixas de CPU (96/180/300 partículas), fallback de 4 núcleos, UAs móveis, SSR, `useMemo` estável | **achado DESCARTADO com medida**: suspeitei que `/Mobi|Android/i` não pegava iPhone. Era falso — a UA real do iOS tem `Mobile/15E148` e `Mobi` casa como substring. A falha vinha de UA sintética truncada. Reverti o "fix" e o teste agora fixa o mecanismo real |
+
+- **Verificação:** `tsc --noEmit` 0 erro · eslint limpo nos 4 arquivos · 57/57 nos novos · 48/48 nos componentes afetados (BlackHoleVortex, GameShowcase, staticProjects).
+- **Commits:** `fd841bd` test(profileData) · `ce75456` fix(consulting) + `30e8566` test(consulting) · `01d4226` test(images+deviceTier).
+- **Pitfall que vale para o loop:** `getSkills()` devolve `{items, levels}` — indexar o retorno em vez de `retorno.items` dá `undefined` e parece bug de produção. Diagnostiquei antes de culpar o código.
+- Working tree com mudanças de OUTRA sessão (`TypeWriter.tsx` + `tests/hero-typewriter-mobile.spec.ts`) — não tocadas, commits só por path explícito.
+- Backups da regra de mesclagem: `AGENTS.md.bak-20261204`, `CHANGELOG.md.bak-20261204`.
+- Push para remotos: pendente de ordem (rodada de worker; o protocolo do loop decide o push).
+
 ## Sessão 2026-11-27 (worker ui do loop) — 2 gaps visuais corrigidos + 1 falso positivo provado; push `github` ok
 
 - **fix(ui)** (`73f1f30`): contraste AA do botão "Ver Projetos" do hero no tema **light**.
