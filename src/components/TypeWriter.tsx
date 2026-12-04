@@ -11,6 +11,24 @@ interface TypeWriterProps {
   pauseDuration?: number;
 }
 
+/**
+ * Recorte que só exibe palavras inteiras.
+ *
+ * Achado visual 04/12/2026 (ronda mobile): o quadro no MEIO da digitação mostrava
+ * "Desenv|" — palavra pela metade colada no cursor, lido como truncamento/lixo de
+ * edição. A regra: enquanto a palavra atual está sendo digitada (ou apagada), o
+ * texto visível para no último limite de palavra — o cursor pisca no lugar e a
+ * palavra aparece completa de uma vez. A frase inteira (fim da digitação, durante
+ * a pausa) e a palavra recém-fechada aparecem sem esperar o próximo espaço.
+ */
+function revelarPalavrasInteiras(digitado: string, frase: string): string {
+  if (digitado === frase) return digitado;
+  const proximo = frase.charAt(digitado.length);
+  if (proximo === " " || proximo === "") return digitado;
+  const corte = digitado.lastIndexOf(" ");
+  return corte === -1 ? "" : digitado.slice(0, corte + 1);
+}
+
 export function TypeWriter({
   phrases,
   className = "",
@@ -50,7 +68,11 @@ export function TypeWriter({
 
   // Acessibilidade (WCAG 2.3.3): prefers-reduced-motion → frase completa estática.
   // Derivado no render (não em efeito) — sem setState síncrono em efeito.
-  const displayedText = prefersReducedMotion ? phrases[0] : currentText;
+  // Com animação ligada, a revelação é somente de palavras inteiras (ver
+  // `revelarPalavrasInteiras`): nenhum quadro mostra "Desenv|".
+  const displayedText = prefersReducedMotion
+    ? phrases[0]
+    : revelarPalavrasInteiras(currentText, phrases[currentPhraseIndex]);
 
   useEffect(() => {
     if (prefersReducedMotion) return;
