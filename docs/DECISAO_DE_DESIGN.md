@@ -171,7 +171,8 @@ também nas telas onde ele funciona.
 ### RSS do LifeLog e canonical da home — `eea9365`, `af561e8`
 
 Arquivos: `src/lib/lifelogRss.ts`, `src/lib/lifelogRss.test.ts`,
-`src/test/home-canonical.test.ts`
+`src/test/home-canonical.test.ts`, `src/test/indexnow-key-file.test.ts`,
+`public/0b9ebda3cbdf5b22ce273b8e8f252195.txt`
 
 Antes: o parser descartava qualquer título com entidade (`"`), então posts
 do LifeLog com aspas nunca entravam na home e 3 "rebuilds" não curavam nada — o
@@ -193,6 +194,21 @@ arbitrária e abriria exatamente a porta que o guarda fecha.
 Variante C do canonical — corrigir `"./"` no layout para todas as rotas:
 descartada, o relativo está correto nas filhas (`/privacidade`, `/termos`,
 `/servico` medidos certos); a raiz é o único caso que resolve para `/index`.
+
+**IndexNow (mesma frente de SEO).** Antes: a rotação de chave renomeou o arquivo
+de verificação sem trocar o conteúdo — em produção `0b9ebda3….txt` servia a chave
+antiga, e sem o secret no CI o script abortava com exit 1. O `verifyKey()` só
+faz `HEAD` no arquivo, nunca compara o conteúdo, então o rename com valor velho
+passava em silêncio. Depois: conteúdo igual ao nome e um contrato de teste
+(`src/test/indexnow-key-file.test.ts`) que exige conteúdo == nome e sem newline.
+
+Variante A — contrato de teste no repositório (escolhida): falha no CI antes do
+push, onde o defeito nasceu.
+
+Variante B — endurecer `verifyKey()` para baixar e comparar o corpo: descartada
+aqui porque continua sendo checagem só em runtime; o teste de contrato pega o
+defeito antes, sem depender de o job rodar. A comparação de corpo no script
+segue como trabalho pendente, não como solução única.
 
 ### Dados do perfil — `43fc435`
 
