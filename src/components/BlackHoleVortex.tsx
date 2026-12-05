@@ -292,7 +292,19 @@ export function BlackHoleVortex({ progress }: BlackHoleVortexProps) {
       ref={wrapperRef}
       data-testid="black-hole-vortex"
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[clamp(340px,46vh,560px)] overflow-hidden"
+      // Medido 04/12/2026: com 340px de altura (clamp 340/46vh/560) o bloco
+      // colado no bottom-0 da Jornada cobria a faixa 2636-2976px da pagina, e o
+      // ultimo item da timeline ("∞ Continuo evoluindo", 2805px) ficava DENTRO
+      // dele — Samuel apontou "vórtice no lugar errado, pra cima e atras do
+      // card". Como o que sobra abaixo do ultimo texto ate o fim da secao sao
+      // ~171px medidos, a altura cai para caber nessa folga (>=140px) e o bloco
+      // para de sobrepor conteudo SEM aumentar o vao entre as secoes — o gap
+      // segue 90px, melhor que os ~130px estimados no card de decisao.
+      // Variante A (rejeitada): empurrar o vórtice para depois do texto com
+      // padding-bottom na secao — o gap voltaria a ~254px, desfazendo o pedido
+      // anterior dele.
+      // Variante B (aplicada): manter bottom-0 e reduzir a altura.
+      className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[clamp(140px,20vh,240px)] overflow-hidden"
       style={{
         maskImage:
           "radial-gradient(ellipse 70% 65% at 50% 58%, #000 0%, rgba(0,0,0,0.6) 42%, transparent 78%)",

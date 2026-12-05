@@ -271,3 +271,24 @@ que ele quer manter.
 
 O contrato virou teste: no claro, zero `addColorStop` de núcleo e zero chamadas
 de `arc`, com as partículas ainda ativas (`moveTo` chamado).
+
+
+### Altura do vórtice na base da Jornada — `04/12 (2a)`
+
+Arquivo: `src/components/BlackHoleVortex.tsx`
+
+Antes: `h-[clamp(340px,46vh,560px)]`. Com o bloco em `absolute inset-x-0 bottom-0`
+da seção, ele cobria a faixa 2636–2976px da página; o último item da timeline
+("∞ Continuo evoluindo", medido em 2805px) ficava DENTRO do vórtice. Samuel
+apontou "vórtice no lugar errado, pra cima e atrás do card".
+
+Depois: `h-[clamp(140px,20vh,240px)]` — bloco em 2836–2976px.
+`VORTEX_COBRE_O_TEXTO = false`. Gap entre as seções **medido em 90px**, igual ao
+que era antes: a cura não desfez o pedido anterior de encurtar o espaço.
+
+Variante A — empurrar o vórtice para depois do texto com padding-bottom na
+seção: descartada. O gap voltaria a ~254px, exatamente o que ele tinha pedido
+para eliminar.
+
+Variante B — manter `bottom-0` e reduzir a altura até caber na folga existente
+(~171px medidos abaixo do último texto): escolhida. Zero custo no vão.
