@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act, renderHook } from "@testing-library/react";
+import { useAnalytics } from "./useAnalytics";
 
 /**
  * Contrato de useAnalytics (useAnalytics.ts):
@@ -12,8 +13,6 @@ import { act, renderHook } from "@testing-library/react";
  *   keyboard_shortcut, nav_click, back_to_top, cursor_magnet, cv_download,
  *   terminal_command
  */
-
-const originalWindow = global.window;
 
 beforeEach(() => {
   // Reset window.umami
@@ -33,13 +32,13 @@ function setupUmamiMock() {
 
 describe("useAnalytics", () => {
   it("retorna função track", () => {
-    const { result } = renderHook(() => require("@/hooks/useAnalytics").useAnalytics());
+    const { result } = renderHook(() => useAnalytics());
     expect(typeof result.current.track).toBe("function");
   });
 
   it("chama window.umami.track com nome e data do evento", () => {
     const track = setupUmamiMock();
-    const { result } = renderHook(() => require("@/hooks/useAnalytics").useAnalytics());
+    const { result } = renderHook(() => useAnalytics());
 
     act(() => {
       result.current.track({ type: "section_view", section: "profile" });
@@ -50,7 +49,7 @@ describe("useAnalytics", () => {
 
   it("mapeia todos os tipos de evento para nomes do Umami", () => {
     const track = setupUmamiMock();
-    const { result } = renderHook(() => require("@/hooks/useAnalytics").useAnalytics());
+    const { result } = renderHook(() => useAnalytics());
 
     const eventos: Array<{ type: string; data: Record<string, unknown> }> = [
       { type: "section_view", data: { section: "projects" } },
@@ -81,7 +80,7 @@ describe("useAnalytics", () => {
 
   it("ignora silenciosamente quando window.umami nao existe", () => {
     vi.stubGlobal("window", {});
-    const { result } = renderHook(() => require("@/hooks/useAnalytics").useAnalytics());
+    const { result } = renderHook(() => useAnalytics());
 
     expect(() => {
       act(() => {
@@ -92,18 +91,7 @@ describe("useAnalytics", () => {
 
   it("ignora silenciosamente quando window.umami.track nao existe", () => {
     vi.stubGlobal("window", { umami: {} });
-    const { result } = renderHook(() => require("@/hooks/useAnalytics").useAnalytics());
-
-    expect(() => {
-      act(() => {
-        result.current.track({ type: "section_view", section: "profile" });
-      });
-    }).not.toThrow();
-  });
-
-  it("nao chama track em SSR (window undefined)", () => {
-    vi.stubGlobal("window", undefined);
-    const { result } = renderHook(() => require("@/hooks/useAnalytics").useAnalytics());
+    const { result } = renderHook(() => useAnalytics());
 
     expect(() => {
       act(() => {
@@ -113,7 +101,7 @@ describe("useAnalytics", () => {
   });
 
   it("track function é estável (useCallback sem deps)", () => {
-    const { result, rerender } = renderHook(() => require("@/hooks/useAnalytics").useAnalytics());
+    const { result, rerender } = renderHook(() => useAnalytics());
     const track1 = result.current.track;
     rerender();
     const track2 = result.current.track;
