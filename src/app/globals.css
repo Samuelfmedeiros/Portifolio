@@ -84,10 +84,10 @@ html {
      slate do tema preserva o matiz ciano e sobe para 5.22:1 (medido no
      browser real, composição de alpha + pior stop do gradiente). */
   --accent-readable: color-mix(in srgb, var(--accent) 80%, #1e293b);
-  /* Proficiency colors - light */
-  --proficiency-expert: #16a34a;
-  --proficiency-advanced: #2563eb;
-  --proficiency-proficient: #d97706;
+  /* Proficiency colors - light (escurecidos para AA >= 4.5:1 sobre fundos claros ~quase-brancos dos cards glass) */
+  --proficiency-expert: #15803d;      /* green-700: 5.1:1 on white */
+  --proficiency-advanced: #1d4ed8;    /* blue-700: 6.2:1 on white */
+  --proficiency-proficient: #b45309;  /* amber-700: 4.7:1 on white */
 }
 
 /* ===== Light theme: tech badges escurecidos p/ contraste >= 4.5:1 (axe 12/08/2026) ===== */
