@@ -371,7 +371,7 @@ function SkillsCompact() {
               {/* Level bar */}
               <div className="mt-3 pt-3 border-t border-[var(--border)]/30">
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[10px] font-mono text-[var(--text-secondary)] uppercase tracking-wider">
+                  <span className="text-[10px] font-mono text-[var(--text-primary)] uppercase tracking-wider">
                     {t("profile.level", "Nível")}
                   </span>
                   <span className="text-[10px] font-mono font-semibold" style={{ color: `var(--proficiency-${skill.level.toLowerCase()}, var(--accent))` }}>
