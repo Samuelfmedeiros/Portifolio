@@ -124,6 +124,7 @@ for (const tema of ["dark", "light"] as const) {
       expect(vars["bg-primary"]).toBeDefined();
       expect(vars["accent-alt"]).toBeDefined();
       expect(vars["alt-readable"]).toBeDefined();
+      expect(vars["accent-readable"]).toBeDefined();
     });
 
     it("WhatsApp CTA: --whatsapp-contrast sobre --whatsapp >= 4.5:1 (AA)", () => {
@@ -139,6 +140,14 @@ for (const tema of ["dark", "light"] as const) {
       const bg = resolverCor(vars["bg-primary"], vars);
       const ratio = contraste(fg, bg);
       console.log(`[wcag ${tema}] Link repo ${fg} sobre ${bg} = ${ratio.toFixed(2)}:1`);
+      expect(ratio).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it("Skill category badge: --accent-readable sobre --bg-primary >= 4.5:1 (AA)", () => {
+      const fg = resolverCor(vars["accent-readable"], vars);
+      const bg = resolverCor(vars["bg-primary"], vars);
+      const ratio = contraste(fg, bg);
+      console.log(`[wcag ${tema}] Skill badge ${fg} sobre ${bg} = ${ratio.toFixed(2)}:1`);
       expect(ratio).toBeGreaterThanOrEqual(4.5);
     });
   });
