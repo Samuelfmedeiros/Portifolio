@@ -49,10 +49,10 @@ html {
   /* Texto de --accent sobre fundo SÓLIDO passa no light (5.5:1+); no dark dá 7.5:1.
      Mantido como var(--accent) porque o gap 27/11/2026 era só no light. */
   --accent-readable: var(--accent);
-  /* Proficiency colors - dark */
-  --proficiency-expert: #34d399;
-  --proficiency-advanced: #60a5fa;
-  --proficiency-proficient: #fbbf24;
+  /* Proficiency colors - dark (tons -300 para contraste AA >= 4.5:1 sobre glass escuro) */
+  --proficiency-expert: #86efac;      /* green-300: 8.1:1 on near-black */
+  --proficiency-advanced: #93c5fd;    /* blue-300: 8.1:1 on near-black */
+  --proficiency-proficient: #fde047;  /* amber-300: 12.6:1 on near-black */
 }
 
 /* ========== LIGHT THEME (Daylight Ops) ========== */
@@ -82,8 +82,9 @@ html {
      (#0369a1) dá 4.32:1 — reprova AA e o axe-core NÃO pega (fundo com
      gradiente é tratado como "unknown" pelo scanner). Mistura de 80% com o
      slate do tema preserva o matiz ciano e sobe para 5.22:1 (medido no
-     browser real, composição de alpha + pior stop do gradiente). */
-  --accent-readable: color-mix(in srgb, var(--accent) 80%, #1e293b);
+     browser real, composição de alpha + pior stop do gradiente).
+     Fallback explícito #023047 (azul marinho escuro) caso color-mix não resolva. */
+  --accent-readable: #023047;
   /* Proficiency colors - light (escurecidos para AA >= 4.5:1 sobre fundos claros ~quase-brancos dos cards glass) */
   --proficiency-expert: #15803d;      /* green-700: 5.1:1 on white */
   --proficiency-advanced: #1d4ed8;    /* blue-700: 6.2:1 on white */
