@@ -53,10 +53,11 @@ export function isPortifolioResponse(signals: IdentitySignals): boolean {
 }
 
 /** Yield com abort — o watcher não segura o event loop do runner. */
-async function fetchIdentity(
+export async function fetchIdentity(
   url: string,
   deadlineMs: number,
   intervalMs = 250,
+  fetchImpl: typeof fetch = global.fetch,
 ): Promise<IdentitySignals> {
   const started = Date.now();
   for (;;) {
@@ -64,7 +65,7 @@ async function fetchIdentity(
       throw new Error(`ERRO_IDENTIDADE_PREVIEW: ${url} nao serviu o portifolio em ${deadlineMs}ms`);
     }
     try {
-      const res = await fetch(`${url.replace(/\/$/, '')}/`, {
+      const res = await fetchImpl(`${url.replace(/\/$/, '')}/`, {
         headers: { accept: 'text/html' },
         signal: AbortSignal.timeout(3000),
       });
