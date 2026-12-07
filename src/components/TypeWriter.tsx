@@ -20,13 +20,26 @@ interface TypeWriterProps {
  * texto visível para no último limite de palavra — o cursor pisca no lugar e a
  * palavra aparece completa de uma vez. A frase inteira (fim da digitação, durante
  * a pausa) e a palavra recém-fechada aparecem sem esperar o próximo espaço.
+ *
+ * Achado visual 07/12/2026 (mobile): durante a deleção, "Desenvolvedor Full Stack &"
+ * ficava com o cursor após o "&" ("Desenvolvedor Full Stack & |"), porque "&" é
+ * tratado como palavra (tem espaço depois). Regra extra: durante deleção, se o
+ * último "token" após o último espaço for apenas símbolo (&, |, —, etc.), ocultá-lo.
  */
-function revelarPalavrasInteiras(digitado: string, frase: string): string {
+function revelarPalavrasInteiras(digitado: string, frase: string, isDeleting: boolean): string {
   if (digitado === frase) return digitado;
   const proximo = frase.charAt(digitado.length);
   if (proximo === " " || proximo === "") return digitado;
   const corte = digitado.lastIndexOf(" ");
-  return corte === -1 ? "" : digitado.slice(0, corte + 1);
+  let resultado = corte === -1 ? "" : digitado.slice(0, corte + 1);
+  // Durante deleção: se o último token for só símbolo (&, |, —, etc.), remover
+  if (isDeleting && corte !== -1) {
+    const ultimoToken = digitado.slice(corte + 1);
+    if (/^[\&\|\—\-\~\*\+\=\<\>]+$/.test(ultimoToken.trim())) {
+      resultado = digitado.slice(0, corte + 1);
+    }
+  }
+  return resultado;
 }
 
 export function TypeWriter({
@@ -69,10 +82,10 @@ export function TypeWriter({
   // Acessibilidade (WCAG 2.3.3): prefers-reduced-motion → frase completa estática.
   // Derivado no render (não em efeito) — sem setState síncrono em efeito.
   // Com animação ligada, a revelação é somente de palavras inteiras (ver
-  // `revelarPalavrasInteiras`): nenhum quadro mostra "Desenv|".
+  // `revelarPalavrasInteiras`): nenhum quadro mostra "Desenv|" nem "& |".
   const displayedText = prefersReducedMotion
     ? phrases[0]
-    : revelarPalavrasInteiras(currentText, phrases[currentPhraseIndex]);
+    : revelarPalavrasInteiras(currentText, phrases[currentPhraseIndex], isDeleting);
 
   useEffect(() => {
     if (prefersReducedMotion) return;
