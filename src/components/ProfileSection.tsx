@@ -356,7 +356,7 @@ function SkillsCompact() {
 
               {/* Category badge */}
               <div className="mb-auto">
-                <span className="inline-block text-[9px] font-mono px-2 py-0.5 rounded-full bg-[var(--accent)]/8 text-[var(--accent)]/70 border border-[var(--accent)]/15">
+                <span className="inline-block text-[9px] font-mono px-2 py-0.5 rounded-full bg-[var(--accent)]/8 text-[var(--accent-readable)] border border-[var(--accent)]/15">
                   {skill.category}
                 </span>
               </div>
