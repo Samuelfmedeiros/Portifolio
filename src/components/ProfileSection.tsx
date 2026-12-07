@@ -324,7 +324,7 @@ function SkillsCompact() {
     <div className="mb-8">
       <motion.h2
         initial={false}
-        className="font-mono text-xs tracking-[0.25em] text-[var(--accent)] mb-6 text-center"
+        className="font-mono text-xs tracking-[0.25em] text-[var(--accent-readable)] mb-6 text-center"
       >
         {t("profile.skills.heading", "▸ HABILIDADES")}
       </motion.h2>
@@ -897,7 +897,7 @@ export function ProfileSection() {
             id="profile-about-trigger"
           >
             <div className="flex items-center justify-center gap-3">
-              <h2 className="font-mono text-sm tracking-[0.3em] text-[var(--accent)]">{t("profile.about.heading", "SOBRE")}</h2>
+              <h2 className="font-mono text-sm tracking-[0.3em] text-[var(--accent-readable)]">{t("profile.about.heading", "SOBRE")}</h2>
               <motion.span
                 animate={{ rotate: showBio ? 180 : 0 }}
                 transition={{ duration: 0.3, ease: "easeInOut" }}
@@ -960,7 +960,7 @@ export function ProfileSection() {
         <div id="jornada" className="pb-4 md:pb-5">
           <motion.h2
             initial={false}
-            className="font-mono text-xs tracking-[0.25em] text-[var(--accent)] mb-6 text-center"
+            className="font-mono text-xs tracking-[0.25em] text-[var(--accent-readable)] mb-6 text-center"
           >
             {t("profile.journey.heading", "▸ JORNADA")}
           </motion.h2>
