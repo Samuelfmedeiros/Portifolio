@@ -292,3 +292,23 @@ para eliminar.
 
 Variante B — manter `bottom-0` e reduzir a altura até caber na folga existente
 (~171px medidos abaixo do último texto): escolhida. Zero custo no vão.
+
+## Registro gate `arquivo_citado` — campanha contraste a11y (07/12/2026)
+
+Decisão: contraste AA nos tokens de cor do portfólio (proficiency, rótulo
+"NÍVEL", tag "Data", badge de categoria de skill) travado por teste
+determinístico WCAG (`src/test/a11y-wcag-contrast.unit.test.ts` +
+`tests/a11y-skill-badge-contrast.spec.ts`), sem servidor, lendo `globals.css` —
+a spec e2e de região flakava sob carga da suíte completa. Merge `c848127`
+(campanha `roger/portifolio-20261207-054524`). Arquivos alterados, citados:
+
+- src/app/globals.css
+- src/app/page.tsx
+- src/app/page.test.tsx
+- src/components/Navbar.tsx
+- src/components/ProfileSection.tsx
+- src/components/ProjectHangar.tsx
+- src/components/GameShowcase.contrato.test.tsx
+- src/components/HangarSkeleton.test.tsx
+- src/test/a11y-wcag-contrast.unit.test.ts
+- tests/a11y-skill-badge-contrast.spec.ts
