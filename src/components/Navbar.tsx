@@ -294,7 +294,7 @@ export const Navbar = memo(function Navbar() {
           <motion.a
             href="#hero"
             onClick={(e) => handleNavClick(e, "#hero")}
-            className="font-mono text-xs sm:text-sm md:text-base tracking-wider text-[var(--accent)] hover:text-[var(--text-primary)] transition-colors shrink-0"
+            className="font-mono text-xs sm:text-sm md:text-base tracking-wider text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors shrink-0"
             whileHover={{ scale: 1.02 }}
           >
             <span>Samuel Medeiros</span>

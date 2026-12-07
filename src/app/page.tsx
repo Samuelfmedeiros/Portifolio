@@ -47,7 +47,7 @@ export const metadata: Metadata = {
   },
 };
 
-async function getProjectData() {
+export async function getProjectData() {
   const repos = await getRepos();
   // Curadoria (Samuel 24/10/2026): só entra repo com topic `featured`, nunca
   // fork nem repo de skill. Ver isCuratedRepo / projectCuration.ts.
@@ -78,7 +78,7 @@ async function HangarWithData() {
 }
 
 // #31 (14/08/2026): Games como ÚLTIMA seção da página (Samuel, PDF 12/08)
-async function GamesWithData() {
+export async function GamesWithData() {
   const { games } = await getProjectData();
   if (games.length === 0) return null;
   return (

@@ -356,7 +356,7 @@ function SkillsCompact() {
 
               {/* Category badge */}
               <div className="mb-auto">
-                <span className="inline-block text-[9px] font-mono px-2 py-0.5 rounded-full bg-[var(--accent)]/8 text-[var(--accent)]/70 border border-[var(--accent)]/15">
+                <span className="inline-block text-[10px] font-mono px-2 py-0.5 rounded-full bg-[var(--accent)]/8 text-[var(--accent-readable)] border border-[var(--accent)]/15 font-medium">
                   {skill.category}
                 </span>
               </div>
@@ -371,10 +371,10 @@ function SkillsCompact() {
               {/* Level bar */}
               <div className="mt-3 pt-3 border-t border-[var(--border)]/30">
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[10px] font-mono text-[var(--text-secondary)] uppercase tracking-wider">
+                  <span className="text-[11px] font-mono text-[var(--text-primary)] uppercase tracking-wider font-medium">
                     {t("profile.level", "Nível")}
                   </span>
-                  <span className="text-[10px] font-mono font-semibold" style={{ color: `var(--proficiency-${skill.level.toLowerCase()}, var(--accent))` }}>
+                  <span className="text-[11px] font-mono font-semibold" style={{ color: `var(--proficiency-${skill.level.toLowerCase()}, var(--accent))` }}>
                     {skill.level}
                   </span>
                 </div>

@@ -60,7 +60,7 @@ const getTagStyle = (tech: string) => {
   const lower = tech.toLowerCase();
   if (["next.js", "react", "next"].includes(lower))
     return "bg-cyan-500/15 text-cyan-400 border-cyan-500/30";
-  if (["supabase", "postgresql", "postgres", "sql", "mysql"].includes(lower))
+  if (["supabase", "postgresql", "postgres", "sql", "mysql", "data"].includes(lower))
     return "bg-emerald-500/15 text-emerald-400 border-emerald-500/30";
   if (["python", "pandas", "numpy", "scikit"].includes(lower))
     return "bg-yellow-500/15 text-yellow-400 border-yellow-500/30";
