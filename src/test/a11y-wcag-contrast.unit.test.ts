@@ -151,17 +151,20 @@ for (const tema of ["dark", "light"] as const) {
 
   describe(`contraste WCAG — tema ${tema}`, () => {
     it("defini os tokens de contraste exigidos pelo gap 12/09/2026", () => {
-      expect(vars.whatsapp).toBeDefined();
-      expect(vars["whatsapp-contrast"]).toBeDefined();
-      expect(vars["bg-primary"]).toBeDefined();
-      expect(vars["accent-alt"]).toBeDefined();
-      expect(vars["alt-readable"]).toBeDefined();
-      expect(vars["accent-readable"]).toBeDefined();
-      expect(vars["glass-bg"]).toBeDefined();
-      expect(vars["text-primary"]).toBeDefined();
-      expect(vars["proficiency-expert"]).toBeDefined();
-      expect(vars["proficiency-advanced"]).toBeDefined();
-      expect(vars["proficiency-proficient"]).toBeDefined();
+      // asserts de verdade: o token existe E é uma cor CSS real (hex/var/mix),
+      // não apenas definido (MARCO 13: toBeDefined não conta como asserção).
+      const COR = /^(#|var\(|oklch|rgba?\(|hsla?\(|color-mix\()/;
+      expect(vars.whatsapp).toMatch(COR);
+      expect(vars["whatsapp-contrast"]).toMatch(COR);
+      expect(vars["bg-primary"]).toMatch(COR);
+      expect(vars["accent-alt"]).toMatch(COR);
+      expect(vars["alt-readable"]).toMatch(COR);
+      expect(vars["accent-readable"]).toMatch(COR);
+      expect(vars["glass-bg"]).toMatch(COR);
+      expect(vars["text-primary"]).toMatch(COR);
+      expect(vars["proficiency-expert"]).toMatch(COR);
+      expect(vars["proficiency-advanced"]).toMatch(COR);
+      expect(vars["proficiency-proficient"]).toMatch(COR);
     });
 
     it("WhatsApp CTA: --whatsapp-contrast sobre --whatsapp >= 4.5:1 (AA)", () => {
