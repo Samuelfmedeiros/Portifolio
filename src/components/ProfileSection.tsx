@@ -355,8 +355,15 @@ function SkillsCompact() {
               </div>
 
               {/* Category badge */}
+              {/* Auditoria visual 06/12/2026 (rodada UI, mobile): `text-[var(--accent)]/70`
+                  rende o texto a 70% de alpha dentro do selo claro — no tema light o
+                  accent #0369a1 composto sobre o fundo do selo dava 3.01:1 (medido no
+                  browser real, tests/a11y-skill-badge-contrast.spec.ts), reprovando AA
+                  numa fonte de 9px. `--accent-readable` é o token já curado do repo
+                  para texto de accent sobre fundo claro (light = 80% accent + slate do
+                  tema; dark = accent puro) e devolve 6.27:1 no light / 7.5:1 no dark. */}
               <div className="mb-auto">
-                <span className="inline-block text-[9px] font-mono px-2 py-0.5 rounded-full bg-[var(--accent)]/8 text-[var(--accent)]/70 border border-[var(--accent)]/15">
+                <span className="inline-block text-[9px] font-mono px-2 py-0.5 rounded-full bg-[var(--accent)]/8 text-[var(--accent-readable)] border border-[var(--accent)]/15">
                   {skill.category}
                 </span>
               </div>
