@@ -338,8 +338,8 @@ function SkillsCompact() {
             viewport={{ once: true }}
             className="group relative"
           >
-            {/* Glow border on hover */}
-            <div className="absolute -inset-[1px] rounded-xl bg-gradient-to-br from-[var(--accent)]/0 via-[var(--accent)]/0 to-[var(--accent)]/0 group-hover:from-[var(--accent)]/20 group-hover:via-[var(--accent)]/5 group-hover:to-[var(--accent-alt)]/20 opacity-0 group-hover:opacity-100 transition-all duration-500 blur-sm" />
+            {/* Glow border on hover — sem blur para evitar artefatos visuais em opacity-0 */}
+            <div className="absolute -inset-[1px] rounded-xl bg-gradient-to-br from-[var(--accent)]/0 via-[var(--accent)]/0 to-[var(--accent)]/0 group-hover:from-[var(--accent)]/20 group-hover:via-[var(--accent)]/5 group-hover:to-[var(--accent-alt)]/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 invisible group-hover:visible" />
             
             <div className="relative glass rounded-xl p-4 md:p-5 border border-[var(--border)] group-hover:border-[var(--accent)]/40 transition-all duration-300 h-full flex flex-col">
               {/* Icon with colored glow */}
@@ -885,7 +885,7 @@ export function ProfileSection() {
         <div className="glass rounded-xl p-6 md:p-8 border border-[var(--border)]/50">
           <button
             onClick={() => setShowBio(!showBio)}
-            className="w-full text-center focus:outline-none group cursor-pointer"
+            className="w-full text-center focus:outline-none group cursor-pointer relative overflow-hidden"
             aria-expanded={showBio}
             // WCAG 2.5.3 (label-content-name-mismatch): o nome acessível tem de
             // CONTER o texto visível — "SOBRE" na tela, "Sobre mim" no nome
@@ -896,18 +896,24 @@ export function ProfileSection() {
             aria-controls="profile-about-region"
             id="profile-about-trigger"
           >
-            <div className="flex items-center justify-center gap-3">
-              <h2 className="font-mono text-sm tracking-[0.3em] text-[var(--accent)]">{t("profile.about.heading", "SOBRE")}</h2>
+            {/* Fundo sutil no hover para indicar interatividade */}
+            <div className="absolute inset-0 bg-[var(--accent)]/0 group-hover:bg-[var(--accent)]/5 transition-opacity duration-300" aria-hidden="true" />
+            <div className="relative flex items-center justify-center gap-3 px-4 py-2">
+              <h2 className="font-mono text-sm tracking-[0.3em] text-[var(--accent-readable)]">{t("profile.about.heading", "SOBRE")}</h2>
               <motion.span
                 animate={{ rotate: showBio ? 180 : 0 }}
                 transition={{ duration: 0.3, ease: "easeInOut" }}
-                className="text-[var(--accent)]/60 group-hover:text-[var(--accent)] transition-colors inline-flex"
+                className="text-[var(--accent)]/80 group-hover:text-[var(--accent)] transition-colors inline-flex"
               >
                 <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="m6 9 6 6 6-6" />
                 </svg>
               </motion.span>
             </div>
+            {/* Dica visual sutil: "clique para expandir" */}
+            <span className="absolute bottom-2 left-1/2 -translate-x-1/2 text-[10px] font-mono text-[var(--text-muted)]/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" aria-hidden="true">
+              clique para expandir
+            </span>
           </button>
 
           <AnimatePresence initial={false}>
