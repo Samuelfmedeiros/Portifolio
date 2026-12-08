@@ -312,3 +312,25 @@ a spec e2e de região flakava sob carga da suíte completa. Merge `c848127`
 - src/components/HangarSkeleton.test.tsx
 - src/test/a11y-wcag-contrast.unit.test.ts
 - tests/a11y-skill-badge-contrast.spec.ts
+
+## Registro gate `arquivo_citado` — suites de unidade e fixes de UI (08/12/2026)
+
+Decisão: fechar a dívida de cobertura dos módulos do portfólio com testes
+unitários reais (não `toBeDefined`) e corrigir três regressões de UI measures
+— `revelarPalavrasInteiras` deixando `&`/`|` solto durante a deleção no mobile,
+glow de borda com artefato e acordeão do SOBRE sem affordance, e contraste AA
+das proficiency colors no tema escuro com fallback `--accent-readable` no claro.
+Arquivos alterados, citados:
+
+- src/lib/types.ts
+- src/lib/types.test.ts
+- src/hooks/useMounted.test.tsx
+- src/hooks/useFocusTrap.test.tsx
+- src/hooks/useAnalytics.test.ts
+- src/components/MissionClock.test.tsx
+- src/components/ProjectIcon.test.tsx
+- src/components/ProfileSection.tsx
+- src/components/TypeWriter.tsx
+- src/test/global-setup-subprocess-failure.test.ts
+- tests/global-setup.ts
+- src/app/globals.css

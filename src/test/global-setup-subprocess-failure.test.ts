@@ -2,8 +2,6 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { freePort, buildPreviewCommand, fetchIdentity } from '../../tests/global-setup';
 import globalSetup from '../../tests/global-setup';
 
-const originalSpawn = vi.hoisted(() => require('node:child_process').spawn);
-
 /**
  * Testa cenários de falha de subprocesso (FALHA_SUBPROCESS) que podem ocorrer
  * durante a execução do globalSetup do Playwright — ex.: fuser timeout,
