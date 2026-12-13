@@ -63,7 +63,7 @@ describe('parseRssItems', () => {
       url: 'https://lifelog.seu.pet/post/capivara-dashboard/',
       date: 'Sat, 08 Aug 2026 19:00:00 GMT',
       excerpt: 'O Dashboard do Capivara tinha 994 linhas.',
-      cover: 'https://lifelog.seu.pet/covers/capivara.webp',
+      cover: '/covers-blog/capivara.webp',
       project: 'capivara',
       accent: '#f59e0b',
     })
@@ -158,6 +158,21 @@ describe('parseRssItems', () => {
     const posts = parseRssItems(rss)
     expect(posts).toHaveLength(1)
     expect(posts[0]?.accent).toBeUndefined()
+  })
+
+  // 🔴 13/12/2026 — real, medido em produção (mobile 390): as 4 capas da
+  // seção DO BLOG carregavam com naturalWidth=0. O portfólio publica COEP
+  // require-corp e o Cloudflare da zona seu.pet reescreve CORP: same-site no
+  // lifelog.seu.pet — <img> cross-site era bloqueado (NotSameOrigin).
+  // Cura: capa do LifeLog vira path same-origin (/covers-blog/<arquivo>).
+  it('reescreve capa do LifeLog para path same-origin (/covers-blog/)', () => {
+    const rss = `<rss><channel><item><title>X</title><link>https://lifelog.seu.pet/post/x/</link><enclosure url="https://lifelog.seu.pet/covers/x.webp"/></item></channel></rss>`
+    expect(parseRssItems(rss)[0]?.cover).toBe('/covers-blog/x.webp')
+  })
+
+  it('mantém cover absoluto quando o host não é do LifeLog', () => {
+    const rss = `<rss><channel><item><title>X</title><link>https://lifelog.seu.pet/post/x/</link><enclosure url="https://outro.host/covers/y.webp"/></item></channel></rss>`
+    expect(parseRssItems(rss)[0]?.cover).toBe('https://outro.host/covers/y.webp')
   })
 
   it('descarta cover não-http(s)', () => {
