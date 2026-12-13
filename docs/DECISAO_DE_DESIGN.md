@@ -334,3 +334,39 @@ Arquivos alterados, citados:
 - src/test/global-setup-subprocess-failure.test.ts
 - tests/global-setup.ts
 - src/app/globals.css
+
+## Registro gate `arquivo_citado` — capas do blog em mesma origem (13/12/2026)
+
+Decisão: corrigir as capas da seção DO BLOG, quebradas em mobile em produção
+(`naturalWidth=0` nas 4). Causa medida em 13/12: o Cloudflare da zona seu.pet
+reescreve `Cross-Origin-Resource-Policy: same-site` em **todo** `*.seu.pet`
+(o ruleset da zona passa por cima do `vercel.json` do LifeLog) e o portfólio
+publica `Cross-Origin-Embedder-Policy: require-corp` — sob os dois, `<img>`
+cross-site cai com `NotSameOrigin` no browser. A segunda camada: rewrite do
+`next.config.js` para o host externo devolvia 403 `error code: 1010` (o
+Cloudflare barra o fetch server-side do Next por Browser Integrity).
+
+Depois: o parser do RSS reescreve o cover para `/covers-blog/<arquivo>`; rota
+própria `/api/covers-blog/[file]` busca a capa com UA de navegador
+(`revalidate: 3600`) e devolve mesma origem. Prova: prod media 4/4
+`naturalWidth=0`; staging com a cura mede `2100` nas 4 e `14/14` imagens
+cross-origin da home carregadas.
+
+Variante A — rota mesma origem com UA de navegador (escolhida): some a
+dependência de CORP do caminho e o bloqueio do Cloudflare no fetch do Next.
+
+Variante B — corrigir `vercel.json` do LifeLog (`cross-origin` em `/covers`):
+descartada, o ruleset do Cloudflare reescreve o header acima do Vercel (medido
+nos 4 hosts da zona) — a correção não chega ao browser.
+
+Variante C — tirar o `COEP: require-corp` do portfólio: descartada, enfraquece
+a política de segurança da home inteira para curar 4 imagens.
+
+Arquivos alterados, citados:
+
+- src/lib/lifelogRss.ts
+- src/lib/lifelogRss.test.ts
+- src/lib/capaBlogValida.ts
+- src/lib/capaBlogValida.test.ts
+- src/app/api/covers-blog/[file]/route.ts
+- next.config.js
