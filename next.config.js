@@ -67,6 +67,10 @@ const nextConfig = {
       { source: '/analytics/op1.js', destination: 'https://openpanel.seu.pet/op1.js' },
       { source: '/api/op/:path*', destination: 'https://openpanel.seu.pet/api/:path*' },
       { source: '/api/hit', destination: 'https://skills.seu.pet/api/hit' },
+      // Capas da seção DO BLOG em mesma origem (medido 13/12/2026: <img> do
+      // lifelog.seu.pet bloqueado por CORP same-site sob COEP require-corp —
+      // naturalWidth=0 nas 4 capas). Server-side fetch não depende de CORP.
+      { source: '/covers-blog/:path*', destination: 'https://lifelog.seu.pet/covers/:path*' },
     ];
   },
 

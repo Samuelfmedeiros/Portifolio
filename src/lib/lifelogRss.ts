@@ -85,6 +85,31 @@ function decodificarEntidades(texto: string): string | null {
   return desconhecida ? null : saida;
 }
 
+/**
+ * Capa do LifeLog em MESMA ORIGEM. Medido 13/12/2026 em produção (mobile
+ * 390x844): as 4 capas da seção DO BLOG carregavam com naturalWidth=0
+ * (ícone de imagem quebrada). Causa: o portfólio publica
+ * `Cross-Origin-Embedder-Policy: require-corp` e o Cloudflare da zona
+ * seu.pet reescreve `Cross-Origin-Resource-Policy: same-site` no
+ * lifelog.seu.pet (host direto no Vercel manda same-origin/cross-origin —
+ * a regra da zona passa por cima). <img> cross-site com CORP same-site sob
+ * COEP require-corp = ERR_BLOCKED_BY_RESPONSE.NotSameOrigin.
+ * Cura: path relativo (/covers-blog/<arquivo>) com rewrite same-origin em
+ * next.config.js — mesma origem não depende de CORP.
+ */
+function capaSameOrigin(url: string): string | undefined {
+  try {
+    const u = new URL(url);
+    const hostsLifeLog = ["lifelog.seu.pet", "lifelog-sepia.vercel.app"];
+    if (!hostsLifeLog.includes(u.hostname)) return url;
+    const arquivo = u.pathname.replace(/^\/covers\//, "");
+    if (!arquivo) return url;
+    return `/covers-blog/${arquivo}`;
+  } catch {
+    return url;
+  }
+}
+
 /** Extrai os primeiros N itens do RSS sem resolver entidades externas. */
 export function parseRssItems(xml: string, max: number = MAX_POSTS): LifelogPost[] {
   if (!xml || typeof xml !== "string") return [];
@@ -129,7 +154,7 @@ export function parseRssItems(xml: string, max: number = MAX_POSTS): LifelogPost
       url,
       date: dateMatch ? dateMatch[1].trim() : undefined,
       excerpt: excerptDecod ? excerptDecod.slice(0, 220) : undefined,
-      cover: cover && /^https?:\/\//i.test(cover) ? cover : undefined,
+      cover: cover && /^https?:\/\//i.test(cover) ? capaSameOrigin(cover) : undefined,
       project: projectMatch ? projectMatch[1].trim() : undefined,
       accent: accent && isValidHex(accent) ? accent : undefined,
     });
