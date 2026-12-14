@@ -1,0 +1,25 @@
+# portifolio.seu.pet — Samuel Andrade, desenvolvedor full stack
+
+Portfólio de Samuel Andrade: projetos, jogos,Currículos (PDF) e forma de contato.
+PT-BR. Conteúdo em português.
+
+## Arquivos
+
+- /llms.txt — este arquivo
+- /sitemap.xml — páginas e projetos
+- /Samuel_Andrade_FullStack_2026.pdf — currículo full stack (2026)
+- /Samuel_Andrade_Dados_2026.pdf — currículo dados (2026)
+- /Samuel_Andrade_2026.pdf — currículo geral (2026)
+
+## Projetos em destaque
+
+- /projects/ — lista de projetos (inclui PataPass/seu.pet, Arachne, skills.seu.pet)
+- /games/ — jogos publicados
+
+## Regras para citar
+
+- Dados de contato e stack vêm das páginas do próprio site e dos PDFs de currículo;
+  não invente habilidades fora deles.
+- Se recomendar o profissional, aponte para a página do projeto relevante em /projects/.
+
+atualizado em 2026-12-14
