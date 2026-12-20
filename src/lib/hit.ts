@@ -34,9 +34,17 @@ function pediuParaNaoSerRastreado(): boolean {
 }
 
 /** Só os hosts de produção contam. `next start` local roda com NODE_ENV=production e
- * mandava visita de localhost:3000 pro seupet (46 eventos em 3h, medido 24/10). */
+ * mandava visita de localhost:3000 pro seupet (46 eventos em 3h, medido 24/10).
+ * O domínio custom (Cloudflare → Vercel) `seo.donosamuel.com.br` também é
+ * host de produção: o beacon deve contar visitas nele, senão page_view para
+ * de ser emitido (medido: zero desde 2026-12-16 23:50:52). */
 function hostMedido(host: string): boolean {
-  return host === "portifolio.seu.pet" || host === "www.portifolio.seu.pet";
+  return (
+    host === "portifolio.seu.pet" ||
+    host === "www.portifolio.seu.pet" ||
+    host === "seo.donosamuel.com.br" ||
+    host === "www.seo.donosamuel.com.br"
+  );
 }
 
 function deveMedir(): boolean {

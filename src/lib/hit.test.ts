@@ -182,6 +182,32 @@ describe("guard de automação (QA harness contava como visita)", () => {
     expect(beacon).toHaveBeenCalledTimes(1);
   });
 
+  // O domínio custom (Cloudflare → Vercel) seo.donosamuel.com.br é host de
+  // produção: sem ele na whitelist, page_view para de ser emitido em silêncio.
+  it("host seo.donosamuel.com.br também mede (domínio custom)", () => {
+    vi.stubGlobal("location", {
+      hostname: "seo.donosamuel.com.br",
+      search: "",
+      href: "https://seo.donosamuel.com.br/",
+      pathname: "/",
+    });
+    Object.defineProperty(navigator, "webdriver", { value: false, configurable: true });
+    expect(enviarHit("/", "")).toBe(true);
+    expect(beacon).toHaveBeenCalledTimes(1);
+  });
+
+  it("host www.seo.donosamuel.com.br também mede", () => {
+    vi.stubGlobal("location", {
+      hostname: "www.seo.donosamuel.com.br",
+      search: "",
+      href: "https://www.seo.donosamuel.com.br/",
+      pathname: "/",
+    });
+    Object.defineProperty(navigator, "webdriver", { value: false, configurable: true });
+    expect(enviarHit("/", "")).toBe(true);
+    expect(beacon).toHaveBeenCalledTimes(1);
+  });
+
   // O `try/catch` de `enviarHit` nunca era exercitado: beacon que lança (ex: Blob
   // recusado, contexto descarregando) precisa devolver false em vez de estourar na página.
   it("beacon que lança devolve false em vez de quebrar a página", () => {
