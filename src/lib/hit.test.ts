@@ -182,9 +182,9 @@ describe("guard de automação (QA harness contava como visita)", () => {
     expect(beacon).toHaveBeenCalledTimes(1);
   });
 
-  // O domínio custom (Cloudflare → Vercel) seo.donosamuel.com.br é host de
-  // produção: sem ele na whitelist, page_view para de ser emitido em silêncio.
-  it("host seo.donosamuel.com.br também mede (domínio custom)", () => {
+  // Domínio reservado (não registrado em 22/12/2026): se um dia entrar no ar,
+  // o beacon já o aceita sem precisar de novo deploy.
+  it("host seo.donosamuel.com.br também mede (domínio reservado)", () => {
     vi.stubGlobal("location", {
       hostname: "seo.donosamuel.com.br",
       search: "",

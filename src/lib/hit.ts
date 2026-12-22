@@ -35,9 +35,9 @@ function pediuParaNaoSerRastreado(): boolean {
 
 /** Só os hosts de produção contam. `next start` local roda com NODE_ENV=production e
  * mandava visita de localhost:3000 pro seupet (46 eventos em 3h, medido 24/10).
- * O domínio custom (Cloudflare → Vercel) `seo.donosamuel.com.br` também é
- * host de produção: o beacon deve contar visitas nele, senão page_view para
- * de ser emitido (medido: zero desde 2026-12-16 23:50:52). */
+ * `seo.donosamuel.com.br` fica na whitelist como domínio reservado (hoje não existe —
+ * confirmado 22/12/2026); não foi a causa da ausência de page_view desde 16/12 23:50:52,
+ * que veio de zero visitas humanas + bloqueio deliberado de `navigator.webdriver`. */
 function hostMedido(host: string): boolean {
   return (
     host === "portifolio.seu.pet" ||
