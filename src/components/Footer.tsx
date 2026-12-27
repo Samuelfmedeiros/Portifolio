@@ -16,6 +16,16 @@ import { useFocusTrap } from "@/hooks/useFocusTrap";
 // Fonte única do e-mail do rodapé (botão de copiar + link mailto).
 const EMAIL = "samuelandrademedeiros@gmail.com";
 
+// Data REAL da última alteração dos textos legais — não usar `new Date()` aqui:
+// o HTML estático é gerado num build e o cliente hidrata em outra data/hora/fuso,
+// o que disparava React #418 em /privacidade e /termos.
+// Base: commit 564f8e6 (2026-06-17) introduziu os textos PT/EN de privacidade e termos;
+// desde então só houve refatoração/localização da estrutura, não mudança de conteúdo.
+const LEGAL_UPDATED_AT = {
+  pt: { privacy: "17 de junho de 2026", terms: "17 de junho de 2026" },
+  en: { privacy: "June 17, 2026", terms: "June 17, 2026" },
+} as const;
+
 function GithubIcon({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="currentColor">
@@ -76,7 +86,7 @@ export function PrivacyContent({ activeTab, onTabChange }: { activeTab: 'privacy
  */
 export function PrivacyBody({ activeTab }: { activeTab: 'privacy' | 'terms' }) {
   const { t, locale } = useLanguage();
-  const dateLocale = locale === "en" ? "en-US" : "pt-BR";
+  const legalUpdatedAt = LEGAL_UPDATED_AT[locale === "en" ? "en" : "pt"][activeTab];
   return (
     // text-sm (14px) em vez de text-xs (12px): no mobile o texto legal em 12px
     // mono ficava difícil de ler e o Samuel reportou como texto "cortado" ao
@@ -85,7 +95,7 @@ export function PrivacyBody({ activeTab }: { activeTab: 'privacy' | 'terms' }) {
                 {activeTab === 'privacy' && (
                   <>
                     <p>
-                      <strong className="text-[var(--text-primary)]">{t("modal.updated")}:</strong> {new Date().toLocaleDateString(dateLocale)}
+                      <strong className="text-[var(--text-primary)]">{t("modal.updated")}:</strong> {legalUpdatedAt}
                     </p>
 
                     <h3 className="text-sm text-[var(--accent)] mt-4">{t("privacy.section1.title")}</h3>
@@ -138,7 +148,7 @@ export function PrivacyBody({ activeTab }: { activeTab: 'privacy' | 'terms' }) {
                     {activeTab === 'terms' && (
                   <>
                     <p>
-                      <strong className="text-[var(--text-primary)]">{t("modal.updated")}:</strong> {new Date().toLocaleDateString(dateLocale)}
+                      <strong className="text-[var(--text-primary)]">{t("modal.updated")}:</strong> {legalUpdatedAt}
                     </p>
 
                     <h3 className="text-sm text-[var(--accent)] mt-4">{t("terms.section1.title")}</h3>
